@@ -476,3 +476,4 @@ h1, h2, h3, .serif, article p, .entrada-mini b, .banner-receta b, .resultado b {
 @media (prefers-reduced-motion: reduce) { .lamina .cursiva, .lamina h2, .lamina-sub, .lamina-precio, .lamina-arte { opacity: 1; transform: none; } }
 .banners-pista { scroll-behavior: smooth; }
 .lamina-animal { width: 150px; height: 150px; background: #8A5A44; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.lamina-sub { letter-spacing: .08em; font-size: 13px; } .lamina-texto { padding-right: 0; }
