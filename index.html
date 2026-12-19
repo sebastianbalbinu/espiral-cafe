@@ -26,24 +26,57 @@
 
   <!-- INICIO -->
   <section id="inicio" class="vista" aria-label="Inicio">
-    <div class="portada">
-      <img src="img/logo/espiral-cafe.png" alt="" class="portada-espiral">
-      <p class="sobre">Café de especialidad · tostado fresco</p>
-      <h1>Un café que se queda contigo</h1>
-      <p class="sub">Tostado por una asociación de mujeres caficultoras de Antioquia. Lo pides aquí y te llega a la puerta.</p>
-      <a href="#cafe" class="boton principal">Comprar café</a>
+
+    <div class="tele revela" aria-label="Espiral Café">
+      <div class="tele-pantalla">
+        <svg class="espiral-trazo" viewBox="-100 -100 200 200" aria-hidden="true"><path id="trazo-espiral" d=""/></svg>
+        <img src="img/logo/espiral-cafe.png" alt="" class="tele-logo">
+        <div class="vapor" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tele-grano" aria-hidden="true"></div>
+        <div class="tele-lineas" aria-hidden="true"></div>
+        <p class="tele-sello">Tostado en Antioquia</p>
+      </div>
+      <div class="tele-perillas" aria-hidden="true"><span></span><span></span><em></em></div>
     </div>
 
-    <ul class="confianza">
+    <div class="portada revela">
+      <p class="cursiva">Pasate al</p>
+      <h1 class="anton">Café de especialidad</h1>
+      <p class="sub">Tostado por una asociación de mujeres caficultoras de Antioquia. Lo pides aquí y te llega a la puerta.</p>
+      <a href="#cafe" class="boton principal brillo">Comprar café</a>
+    </div>
+
+    <div class="cinta" aria-hidden="true"><div class="cinta-texto">Tostado fresco ✺ Hecho en Antioquia ✺ Cultivado por mujeres ✺ Pide por WhatsApp ✺ Espiranimales ✺ Tostado fresco ✺ Hecho en Antioquia ✺ Cultivado por mujeres ✺ Pide por WhatsApp ✺ Espiranimales ✺</div></div>
+
+    <div class="perfil revela">
+      <p class="cursiva">Notas de sabor</p>
+      <div class="notas" id="notas"></div>
+      <div class="datos-finca">
+        <div><b id="p-altura"></b><span>metros de altura</span></div>
+        <div><b id="p-proceso"></b><span>proceso</span></div>
+        <div><b id="p-tueste"></b><span>tueste</span></div>
+      </div>
+      <p class="cursiva peque">Cultivado y tostado por</p>
+      <p class="grande-anton">Mujeres <em>caficultoras</em></p>
+      <p class="sobre">Antioquia · Colombia</p>
+    </div>
+
+    <ul class="confianza revela">
       <li><b>Pides por WhatsApp</b><span>sin registrarte</span></li>
       <li><b>Tostado fresco</b><span>a pedido</span></li>
-      <li><b>Envíos</b><span>Medellín y alrededores</span></li>
+      <li><b>Domicilio gratis</b><span>en Medellín desde 2 unidades</span></li>
     </ul>
 
-    <h2 class="titulo-seccion">Nuestro café</h2>
-    <div class="carrusel" id="inicio-cafes"></div>
+    <div class="galeria revela">
+      <p class="sobre">La galería</p>
+      <h2>Los estantes de Espiral</h2>
+      <p class="intro">Toca cualquier objeto para verlo.</p>
+      <div class="estante"><div class="repisa" id="estante-cafe"></div><div class="tabla"></div></div>
+      <div class="estante"><div class="repisa" id="estante-objetos"></div><div class="tabla"></div></div>
+      <div class="estante"><div class="repisa" id="estante-ropa"></div><div class="tabla"></div></div>
+    </div>
 
-    <a href="#personaliza" class="banner-personaliza">
+    <a href="#personaliza" class="banner-personaliza revela">
       <div>
         <p class="sobre claro">Espiranimales</p>
         <h3>Arma tu camiseta</h3>
@@ -53,10 +86,17 @@
       <div class="banner-animal" id="banner-animal"></div>
     </a>
 
-    <h2 class="titulo-seccion">Del blog <a href="#blog" class="ver-todo">Ver todo</a></h2>
-    <div id="inicio-blog" class="lista"></div>
+    <a href="#recetas" class="banner-receta revela">
+      <div class="banner-receta-icono" aria-hidden="true"><svg viewBox="-100 -100 200 200"><path class="mini-espiral" d=""/></svg></div>
+      <div><b>Calculadora de recetas</b><span>Cuánto café y cuánta agua, según tu método.</span></div>
+      <i aria-hidden="true">›</i>
+    </a>
+
+    <h2 class="titulo-seccion revela">Del blog <a href="#recetas" class="ver-todo">Ver todo</a></h2>
+    <div id="inicio-blog" class="lista revela"></div>
 
     <footer class="pie">
+      <img src="img/logo/espiral-cafe.png" alt="" class="pie-espiral">
       <img src="img/logo/texto-cafe.png" alt="Espiral Café" height="20">
       <p>Café de especialidad de Antioquia</p>
       <p><a id="pie-instagram" target="_blank" rel="noopener">Instagram</a> · <a id="pie-whatsapp" target="_blank" rel="noopener">WhatsApp</a></p>
@@ -106,16 +146,48 @@
     </div>
   </section>
 
-  <!-- BLOG -->
-  <section id="blog" class="vista" aria-label="Blog" hidden>
-    <h1 class="titulo-grande">Blog</h1>
-    <p class="intro">Noticias, recetas y cultura del café.</p>
+  <!-- RECETAS Y BLOG -->
+  <section id="recetas" class="vista" aria-label="Recetas" hidden>
+    <h1 class="titulo-grande">Recetas</h1>
+    <p class="intro">Calcula tu café perfecto y lee nuestras notas.</p>
+
+    <div class="calculadora revela">
+      <p class="etiqueta">Método</p>
+      <div class="metodos" id="metodos"></div>
+
+      <div class="calc-taza" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><clipPath id="clip-taza"><path d="M22 34h64l-6 62a10 10 0 0 1-10 9H38a10 10 0 0 1-10-9z"/></clipPath></defs>
+          <path d="M86 46h6a14 14 0 0 1 0 28h-8" fill="none" stroke="#3B261C" stroke-width="6"/>
+          <g clip-path="url(#clip-taza)"><rect x="0" y="0" width="120" height="120" fill="#FFF"/><rect id="nivel-cafe" x="0" y="60" width="120" height="60" fill="#5A3A2A"/><path id="ola" d="" fill="#7A4E36"/></g>
+          <path d="M22 34h64l-6 62a10 10 0 0 1-10 9H38a10 10 0 0 1-10-9z" fill="none" stroke="#3B261C" stroke-width="5"/>
+          <g class="vapor-taza"><path d="M42 26c-4-6 4-10 0-16"/><path d="M56 26c-4-6 4-10 0-16"/><path d="M70 26c-4-6 4-10 0-16"/></g></svg>
+      </div>
+
+      <div class="calc-fila">
+        <label class="etiqueta" for="tazas">Tazas <span id="tazas-txt"></span></label>
+        <input type="range" id="tazas" min="1" max="8" step="1" value="2">
+      </div>
+      <div class="calc-fila">
+        <label class="etiqueta" for="ratio">Intensidad <span id="ratio-txt"></span></label>
+        <input type="range" id="ratio" min="10" max="18" step="0.5" value="15">
+        <div class="extremos"><span>Más fuerte</span><span>Más suave</span></div>
+      </div>
+
+      <div class="resultado" aria-live="polite">
+        <div><b id="r-cafe">0 g</b><span>de café</span><small id="r-cucharadas"></small></div>
+        <div><b id="r-agua">0 ml</b><span>de agua</span><small id="r-temp"></small></div>
+      </div>
+      <ul class="pasos" id="r-pasos"></ul>
+      <button class="boton principal" id="r-comprar" type="button" style="width:100%">Pedir café para esta receta</button>
+    </div>
+
+    <h2 class="titulo-seccion">Notas de café</h2>
     <div id="lista-blog" class="lista"></div>
   </section>
 
   <!-- ENTRADA DEL BLOG -->
   <section id="entrada" class="vista" aria-label="Entrada del blog" hidden>
-    <a href="#blog" class="volver">‹ Blog</a>
+    <a href="#recetas" class="volver">‹ Recetas</a>
     <article id="articulo"></article>
   </section>
 
@@ -126,7 +198,7 @@
   <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
   <a href="#cafe" data-tab="cafe"><svg viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg><span>Café</span></a>
   <a href="#personaliza" data-tab="personaliza"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-2 3-4 3S8 5 8 3z"/></svg><span>Personaliza</span></a>
-  <a href="#blog" data-tab="blog"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg><span>Blog</span></a>
+  <a href="#recetas" data-tab="recetas"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg><span>Recetas</span></a>
   <button id="abrir-carrito" class="tab-carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pedido</span><b id="contador" hidden>0</b></button>
 </nav>
 

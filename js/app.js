@@ -60,7 +60,7 @@
   }
   function pintarContador() {
     const n = pedido.reduce((s, p) => s + p.cant, 0);
-    const c = $('#contador'); c.textContent = n; c.hidden = n === 0;
+    const c = $('#contador'); const antes = +c.textContent; c.textContent = n; c.hidden = n === 0; if (n > antes) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   }
   let temporizador;
   function aviso(t) {
@@ -179,6 +179,7 @@
   function miniatura(p) {
     const m = el('div', { class: 'miniatura' });
     if (p.tipo === 'prenda' && p.vista) { m.style.background = '#FFFFFF'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
+    else if (p.tipo === 'cafe' && (CAFES.find(c => c.id === p.id) || {}).foto) m.innerHTML = `<img src="${esc(CAFES.find(c => c.id === p.id).foto)}" alt="">`;
     else m.innerHTML = p.dibujo === 'bolsa' ? DIBUJOS.bolsa(p.bolsas === 2 ? 2 : 1) : DIBUJOS[p.dibujo]();
     return m;
   }
@@ -244,21 +245,110 @@
   function ir() {
     const h = (location.hash || '#inicio').slice(1);
     const [vista, sub] = h.split('/');
+    if (vista === 'blog' && !sub) { location.replace('#recetas'); return; }
     const destino = vista === 'blog' && sub ? 'entrada' : (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista') ? vista : 'inicio');
     document.querySelectorAll('.vista').forEach(v => (v.hidden = v.id !== destino));
-    const tab = destino === 'entrada' ? 'blog' : destino;
+    const tab = destino === 'entrada' ? 'recetas' : destino;
     document.querySelectorAll('.pestanas [data-tab]').forEach(a => { a.classList.toggle('activa', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (destino === 'entrada') mostrarEntrada(sub); else document.title = 'Espiral Café';
     cerrarHoja();
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+    revelar();
+  }
+
+
+  /* ---------- Espirales dibujadas ---------- */
+  function espiral(r, vueltas, pasos = 600) {
+    let d = '';
+    for (let i = 0; i <= pasos; i++) {
+      const t = i / pasos * vueltas * Math.PI * 2, rr = r * i / pasos;
+      d += (i ? 'L' : 'M') + (rr * Math.cos(t)).toFixed(1) + ' ' + (rr * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function pintarEspirales() {
+    const t = $('#trazo-espiral');
+    if (t) { t.setAttribute('d', espiral(118, 7)); try { t.style.setProperty('--largo', Math.ceil(t.getTotalLength())); } catch (e) {} }
+    document.querySelectorAll('.mini-espiral').forEach(p => p.setAttribute('d', espiral(80, 3.2, 200)));
+  }
+
+  /* ---------- Aparecer al hacer scroll ---------- */
+  let observador = null;
+  function revelar() {
+    const nodos = document.querySelectorAll('.revela:not(.visible)');
+    if (!('IntersectionObserver' in window)) { nodos.forEach(n => n.classList.add('visible')); return; }
+    if (!observador) observador = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observador.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -30px 0px' });
+    nodos.forEach(n => observador.observe(n));
+  }
+
+  /* ---------- Perfil del café ---------- */
+  function armarPerfil() {
+    const colores = ['#D9772B', '#8A5A44', '#E0A42E'];
+    PERFIL.notas.forEach((n, i) => $('#notas').append(el('span', { style: `color:${colores[i % 3]};transition-delay:${i * .18}s` }, esc(n))));
+    $('#p-altura').textContent = PERFIL.altura; $('#p-proceso').textContent = PERFIL.proceso; $('#p-tueste').textContent = PERFIL.tueste;
+  }
+
+  /* ---------- Galería de estantes ---------- */
+  function objeto(href, pieza, etiqueta, alClic) {
+    const a = el('a', { class: 'objeto', href });
+    const p = el('div', { class: 'pieza' }); if (typeof pieza === 'string') p.innerHTML = pieza; else { p.classList.add('prenda-mini'); pieza(p); }
+    a.append(p);
+    if (etiqueta) a.append(el('span', { class: 'etiqueta-colgada' }, esc(etiqueta)));
+    if (alClic) a.addEventListener('click', alClic);
+    return a;
+  }
+  function armarGaleria() {
+    CAFES.forEach(c => $('#estante-cafe').append(objeto('#cafe', c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : DIBUJOS.bolsa(c.bolsas), c.corto)));
+    ACCESORIOS.forEach(a => $('#estante-objetos').append(objeto('#cafe', DIBUJOS[a.dibujo](), a.nombre.split(' ')[0])));
+    const combos = [
+      { prenda: 'camiseta', animal: 'tigrillo', color: '#C99A2E', tinta: '#2A1C15' },
+      { prenda: 'buso', animal: 'oso', color: '#2F4A35', tinta: '#F7E7D2' },
+      { prenda: 'camiseta', animal: 'pajaro', color: '#F3E6D3', tinta: '#5A3A2A' },
+      { prenda: 'camiseta', animal: 'buho', color: '#5A3A2A', tinta: '#F7E7D2' },
+      { prenda: 'buso', animal: 'hojas-corazon', color: '#8C9A7B', tinta: '#1F1A17' }
+    ];
+    combos.forEach((c, i) => $('#estante-ropa').append(objeto('#personaliza', box => { box.style.height = '128px'; vistaPrenda(box, Object.assign({ id: 'g' + i }, c)); },
+      nombreDe(ESPIRANIMALES, c.animal, 'id'), () => { const t = { prenda: c.prenda, animal: c.animal, color: c.color, tinta: 'auto' }; Object.assign(elegido, t); pintarPersonalizador(); })));
+  }
+
+  /* ---------- Calculadora de recetas ---------- */
+  const calc = { metodo: METODOS[0].id, ratio: METODOS[0].ratio, tazas: 2 };
+  function lleno(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--lleno', p + '%'); }
+  function pintarCalculadora() {
+    const m = METODOS.find(x => x.id === calc.metodo);
+    const agua = calc.tazas * ML_POR_TAZA, cafe = Math.round(agua / calc.ratio);
+    const cuch = cafe / GRAMOS_POR_CUCHARADA;
+    const salta = (n, v) => { if (n.textContent !== v) { n.textContent = v; n.classList.remove('cambio'); void n.offsetWidth; n.classList.add('cambio'); } };
+    salta($('#r-cafe'), cafe + ' g'); salta($('#r-agua'), agua + ' ml');
+    $('#r-cucharadas').textContent = '≈ ' + (Math.round(cuch * 2) / 2).toString().replace('.', ',') + ' cucharadas colmadas';
+    $('#r-temp').textContent = m.temp;
+    $('#tazas-txt').textContent = calc.tazas + (calc.tazas === 1 ? ' taza' : ' tazas') + ' de ' + ML_POR_TAZA + ' ml';
+    $('#ratio-txt').textContent = '1:' + String(calc.ratio).replace('.', ',') + (calc.ratio === m.ratio ? ' (la del método)' : '');
+    lleno($('#tazas')); lleno($('#ratio'));
+    const nivel = 34 + (1 - calc.tazas / 8) * 60; const n = $('#nivel-cafe'); n.setAttribute('y', nivel); n.setAttribute('height', 120 - nivel);
+    const color = calc.ratio <= 11 ? '#2F1D14' : calc.ratio <= 14 ? '#4A2F22' : calc.ratio <= 16 ? '#5A3A2A' : '#7A5240'; n.setAttribute('fill', color);
+    const pasos = $('#r-pasos'); pasos.innerHTML = '';
+    pasos.append(el('li', { class: 'dato' }, `Molienda <b>${esc(m.molienda)}</b> · Tiempo <b>${esc(m.tiempo)}</b>`));
+    m.pasos.forEach(t => pasos.append(el('li', {}, esc(t))));
+    document.querySelectorAll('#metodos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === calc.metodo)));
+  }
+  function armarCalculadora() {
+    METODOS.forEach(m => $('#metodos').append(el('button', { type: 'button', 'data-id': m.id, on: { click: () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } } }, esc(m.nombre))));
+    $('#tazas').addEventListener('input', e => { calc.tazas = +e.target.value; pintarCalculadora(); });
+    $('#ratio').addEventListener('input', e => { calc.ratio = +e.target.value; pintarCalculadora(); });
+    $('#r-comprar').addEventListener('click', () => { location.hash = '#cafe'; });
+    // ola animada en la taza
+    let fase = 0; const ola = $('#ola');
+    const mover = () => { const y = +$('#nivel-cafe').getAttribute('y'); let d = `M0 ${y + 4}`; for (let x = 0; x <= 120; x += 6) d += ` L${x} ${(y + Math.sin(x / 12 + fase) * 2.2).toFixed(1)}`; d += ' L120 120 L0 120Z'; ola.setAttribute('d', d); fase += .08; requestAnimationFrame(mover); };
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(mover);
+    pintarCalculadora();
   }
 
   /* ---------- Inicio ---------- */
   function armar() {
     CAFES.forEach(c => {
       $('#lista-cafes').append(tarjetaCafe(c));
-      $('#inicio-cafes').append(el('a', { class: 'mini', href: '#cafe' },
-        `<div class="foto">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : DIBUJOS.bolsa(c.bolsas)}</div><b>${esc(c.corto)}</b><span>${textoPrecio(c.precio)}</span>`));
     });
     ACCESORIOS.forEach(a => $('#lista-accesorios').append(tarjetaAccesorio(a)));
     BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(entradaMini(b)); if (i < 2) $('#inicio-blog').append(entradaMini(b)); });
@@ -268,6 +358,10 @@
     $('#pie-whatsapp').href = 'https://wa.me/' + TIENDA.whatsapp;
 
     armarPersonalizador();
+    armarGaleria();
+    armarPerfil();
+    armarCalculadora();
+    pintarEspirales();
     llenarFormulario();
     pintarContador();
     $('#abrir-carrito').addEventListener('click', abrirHoja);

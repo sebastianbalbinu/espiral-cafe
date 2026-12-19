@@ -11,8 +11,11 @@ const TIENDA = {
   instagram: 'espiralcafetostadoo',
   ciudades: ['Medellín', 'Envigado', 'Itagüí', 'Sabaneta', 'Bello', 'La Estrella', 'El Retiro', 'Támesis', 'Otra'],
   pagos: ['Efectivo al recibir', 'Nequi', 'Transferencia Bancolombia'],
-  notaEnvio: 'El valor del domicilio te lo confirmamos por WhatsApp.'
+  notaEnvio: 'Domicilio gratis en Medellín desde la segunda unidad. Para otros municipios te confirmamos el valor por WhatsApp.'
 };
+
+/* Perfil del café (aparece en el inicio) */
+const PERFIL = { altura: '1.850', proceso: 'Lavado tradicional', tueste: 'Medio, fresco', notas: ['Naranja', 'Chocolate', 'Panela'] };
 
 /* Café: cada uno tiene opciones de molienda */
 const MOLIENDAS = ['Molido medio (greca, filtro)', 'Molido grueso (prensa francesa)', 'Molido fino (espresso)', 'En grano'];
@@ -22,8 +25,9 @@ const CAFES = [
     id: 'cafe-250',
     nombre: 'Café Espiral 250 g',
     corto: '250 g',
-    detalle: 'Café de especialidad tostado fresco. Ideal para probarlo o para regalar.',
-    precio: null,
+    detalle: 'Media libra de café de especialidad tostado fresco. Notas de naranja, chocolate y panela.',
+    precio: 25000,
+    foto: 'img/fotos/bolsa-250.webp',
     etiqueta: 'Para probar',
     bolsas: 1
   },
@@ -31,8 +35,9 @@ const CAFES = [
     id: 'cafe-500',
     nombre: 'Libra Espiral · 2 bolsas de 250 g',
     corto: '500 g',
-    detalle: 'Dos bolsas de 250 g: una para ti y otra para regalar.',
+    detalle: 'Dos bolsas de 250 g: una para vos y otra para regalar. Domicilio gratis en Medellín.',
     precio: 50000,
+    foto: 'img/fotos/libra-2x250.webp',
     etiqueta: 'Más pedido',
     bolsas: 2
   },
@@ -40,8 +45,9 @@ const CAFES = [
     id: 'cafe-5lb',
     nombre: 'Café al por mayor · 5 libras',
     corto: '5 libras',
-    detalle: 'Para cafeterías, oficinas y negocios. Tostado a pedido.',
+    detalle: 'Para cafeterías, oficinas y negocios. Tostado a pedido, según disponibilidad de lotes.',
     precio: null,
+    foto: 'img/fotos/mayor-5lb.webp',
     etiqueta: 'Por mayor',
     bolsas: 5
   }
@@ -134,3 +140,21 @@ const BLOG = [
     ]
   }
 ];
+
+/* Calculadora de recetas: ratio = gramos de agua por cada gramo de café */
+const METODOS = [
+  { id: 'prensa', nombre: 'Prensa francesa', ratio: 15, molienda: 'gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
+    pasos: ['Echa el café molido grueso en la prensa.', 'Agrega el agua caliente y revuelve suave.', 'Tapa sin bajar el émbolo y espera 4 minutos.', 'Baja el émbolo despacio y sirve de una vez.'] },
+  { id: 'v60', nombre: 'Filtro V60', ratio: 16, molienda: 'media fina', temp: '92 a 96 °C', tiempo: '2 a 3 minutos',
+    pasos: ['Moja el filtro con agua caliente y bota esa agua.', 'Echa el café y vierte el doble de su peso en agua para que florezca 30 segundos.', 'Sigue vertiendo en círculos lentos hasta completar el agua.', 'Deja que termine de bajar y sirve.'] },
+  { id: 'chemex', nombre: 'Chemex', ratio: 16, molienda: 'media gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
+    pasos: ['Moja el filtro grueso y bota esa agua.', 'Florece el café 45 segundos con un poco de agua.', 'Vierte el resto en tandas, sin llenar hasta el borde.', 'Retira el filtro y sirve.'] },
+  { id: 'greca', nombre: 'Greca (moka)', ratio: 10, molienda: 'media fina', temp: 'agua caliente en la base', tiempo: '4 a 5 minutos',
+    pasos: ['Llena la base con agua caliente hasta la válvula.', 'Llena el filtro con café sin apretarlo.', 'Pon la greca a fuego medio con la tapa abierta.', 'Retírala apenas empiece a sonar y sirve.'] },
+  { id: 'aeropress', nombre: 'AeroPress', ratio: 14, molienda: 'media fina', temp: '85 a 92 °C', tiempo: '2 minutos',
+    pasos: ['Pon el filtro mojado y el café en la AeroPress.', 'Agrega el agua y revuelve 10 segundos.', 'Espera 1 minuto y medio.', 'Presiona despacio durante unos 30 segundos.'] },
+  { id: 'frio', nombre: 'Café frío (cold brew)', ratio: 8, molienda: 'gruesa', temp: 'agua fría', tiempo: '12 a 18 horas',
+    pasos: ['Mezcla el café molido grueso con agua fría en un frasco.', 'Tápalo y déjalo en la nevera de 12 a 18 horas.', 'Cuélalo con un filtro de tela o papel.', 'Sírvelo con hielo. Si queda muy fuerte, agrégale agua o leche.'] }
+];
+const ML_POR_TAZA = 250;
+const GRAMOS_POR_CUCHARADA = 10; // cucharada sopera colmada, aproximado
