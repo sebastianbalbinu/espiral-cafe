@@ -158,3 +158,12 @@ const METODOS = [
 ];
 const ML_POR_TAZA = 250;
 const GRAMOS_POR_CUCHARADA = 10; // cucharada sopera colmada, aproximado
+
+/* Banner que pasa de lado en el inicio (cambia cada pocos segundos) */
+const BANNERS = [
+  { sobre: 'Tostado fresco,', titulo: 'Pedí el tuyo', texto: 'Media libra · 250 g', precio: '$25.000', foto: 'img/fotos/bolsa-250.webp', enlace: '#cafe', estilo: 'crema' },
+  { sobre: 'Libra · 2 bolsas de 250 g', titulo: '$50.000', texto: 'Una para vos, otra para regalar', foto: 'img/fotos/libra-2x250.webp', enlace: '#cafe', estilo: 'moca' },
+  { sobre: 'Domicilio', titulo: 'Gratis a todo Medellín', texto: 'Desde la segunda unidad', enlace: '#cafe', estilo: 'cafe', espiral: true },
+  { sobre: 'Notas de sabor', titulo: 'Naranja · Chocolate · Panela', texto: '1.850 m · Lavado tradicional · Tueste medio', enlace: '#recetas', estilo: 'crema', notas: true, animal: 'grano' },
+  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Elige el animal y los colores', enlace: '#personaliza', estilo: 'mostaza', prenda: { prenda: 'camiseta', animal: 'tigrillo', color: '#F3E6D3', tinta: '#2A1C15' } }
+];

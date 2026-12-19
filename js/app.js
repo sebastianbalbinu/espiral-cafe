@@ -282,6 +282,32 @@
     nodos.forEach(n => observador.observe(n));
   }
 
+  /* ---------- Banner que pasa de lado ---------- */
+  function armarBanners() {
+    const pista = $('#banners-pista'), puntos = $('#banners-puntos');
+    BANNERS.forEach((b, i) => {
+      const a = el('a', { class: 'lamina lamina-' + b.estilo, href: b.enlace, 'aria-label': `${i + 1} de ${BANNERS.length}: ${b.sobre} ${b.titulo}` });
+      let titulo = esc(b.titulo);
+      if (b.notas) titulo = b.titulo.split(' · ').map((n, k) => `<span class="nota-${k}">${esc(n)}</span>`).join('');
+      a.innerHTML = `<div class="lamina-texto"><p class="cursiva">${esc(b.sobre)}</p><h2 class="anton">${titulo}</h2>${b.texto ? `<p class="lamina-sub">${esc(b.texto)}</p>` : ''}${b.precio ? `<span class="lamina-precio">${esc(b.precio)}</span>` : ''}</div>
+        <div class="lamina-arte">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : ''}${b.espiral ? '<img src="img/logo/espiral-crema.png" alt="" class="lamina-espiral">' : ''}</div>`;
+      if (b.animal) $('.lamina-arte', a).append(mascara(el('div', { class: 'lamina-animal' }), imgAnimal(b.animal)));
+      if (b.prenda) { const arte = $('.lamina-arte', a); arte.classList.add('con-prenda'); vistaPrenda(arte, Object.assign({ id: 'ban' + i }, b.prenda)); }
+      pista.append(a);
+      puntos.append(el('button', { type: 'button', role: 'tab', 'aria-label': 'Ir a la lámina ' + (i + 1), on: { click: () => ir(i, true) } }, '<i></i>'));
+    });
+    const laminas = [...pista.children]; let actual = 0, temporizador = null;
+    const marcar = i => { actual = i; laminas.forEach((l, k) => l.classList.toggle('activa', k === i)); [...puntos.children].forEach((p, k) => { p.setAttribute('aria-selected', String(k === i)); p.classList.remove('corre'); if (k === i) { void p.offsetWidth; p.classList.add('corre'); } }); };
+    let moviendo = 0;
+    const ir = (i, manual) => { moviendo = Date.now(); pista.scrollLeft = i * pista.clientWidth; marcar(i); if (manual) reiniciar(); };
+    const reiniciar = () => { clearInterval(temporizador); temporizador = setInterval(() => { if (!document.hidden && !$('#inicio').hidden) ir((actual + 1) % laminas.length); }, 5000); };
+    let espera; pista.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(() => { if (Date.now() - moviendo < 900) return; const i = Math.round(pista.scrollLeft / pista.clientWidth); if (i !== actual && laminas[i]) { marcar(i); reiniciar(); } }, 120); }, { passive: true });
+    pista.addEventListener('touchstart', () => clearInterval(temporizador), { passive: true });
+    pista.addEventListener('touchend', reiniciar, { passive: true });
+    marcar(0);
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) reiniciar();
+  }
+
   /* ---------- Perfil del café ---------- */
   function armarPerfil() {
     const colores = ['#D9772B', '#8A5A44', '#E0A42E'];
@@ -359,6 +385,7 @@
 
     armarPersonalizador();
     armarGaleria();
+    armarBanners();
     armarPerfil();
     armarCalculadora();
     pintarEspirales();

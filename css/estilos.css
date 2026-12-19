@@ -424,3 +424,55 @@ h1, h2, h3, .serif, article p, .entrada-mini b, .banner-receta b, .resultado b {
 .tarjeta .foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tarjeta .foto .chip { z-index: 1; }
 .vista { scroll-margin-top: 80px; }
+
+/* ---------- Banner que pasa de lado ---------- */
+.banners { margin: 18px -16px 4px; position: relative; }
+.banners-pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 0; }
+.banners-pista::-webkit-scrollbar { display: none; }
+.lamina { flex: 0 0 100%; scroll-snap-align: center; padding: 0 16px; text-decoration: none; color: var(--cafe); display: block; }
+.lamina > * { pointer-events: none; }
+.lamina { position: relative; }
+.lamina::before { content: ""; position: absolute; inset: 0 16px; border-radius: 28px; box-shadow: 0 14px 30px rgba(59,38,28,.16); z-index: 0; }
+.lamina-texto, .lamina-arte { position: relative; z-index: 1; }
+.lamina { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 260px; }
+.lamina-texto { padding: 26px 4px 26px 22px; }
+.lamina-arte { height: 230px; padding-right: 18px; display: grid; place-items: center; }
+.lamina-arte img { max-height: 210px; max-width: 100%; filter: drop-shadow(0 16px 14px rgba(59,38,28,.3)); }
+.lamina-crema::before { background: url("../img/topo.svg") center/360px, radial-gradient(circle at 80% 40%, #FFF8F0, #F7DCC4); }
+.lamina-moca::before { background: url("../img/topo.svg") center/360px, linear-gradient(135deg, #EBCDB5, #D9B091); }
+.lamina-cafe::before { background: radial-gradient(circle at 85% 50%, #5A3A2A, #3B261C 70%); }
+.lamina-mostaza::before { background: url("../img/topo.svg") center/360px, linear-gradient(135deg, #E9B949, #C99A2E); }
+.lamina-cafe { color: var(--crema); }
+.lamina-cafe .cursiva { color: #E6CDB9; }
+.lamina .cursiva { font-size: 18px; }
+.lamina h2 { font-size: 40px; line-height: .98; margin: 2px 0 8px; }
+.lamina-cafe h2 { color: #FFF3E6; }
+.lamina-sub { margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; opacity: .8; }
+.lamina-precio { display: inline-block; margin-top: 12px; font: 400 28px/1 "Anton", Impact, sans-serif; background: var(--rojo); color: #FFF3E6; padding: 6px 12px 4px; border-radius: 3px; transform: rotate(-3deg); }
+.lamina h2 span { display: block; }
+.lamina .nota-0 { color: var(--naranja); } .lamina .nota-1 { color: #8A5A44; } .lamina .nota-2 { color: var(--mostaza); }
+.lamina-espiral { width: 170px; animation: gira 20s linear infinite; filter: none !important; opacity: .95; }
+.lamina-arte.con-prenda { position: relative; height: 210px; margin-right: 14px; }
+.lamina-arte.con-prenda svg.prenda { filter: drop-shadow(0 12px 12px rgba(59,38,28,.25)); }
+
+/* Animación de cada lámina al entrar */
+.lamina .cursiva, .lamina h2, .lamina-sub, .lamina-precio, .lamina-arte { opacity: 0; transform: translateX(30px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.9,.3,1.15); }
+.lamina.activa .cursiva { opacity: 1; transform: none; transition-delay: .05s; }
+.lamina.activa h2 { opacity: 1; transform: none; transition-delay: .15s; }
+.lamina.activa .lamina-sub { opacity: .8; transform: none; transition-delay: .28s; }
+.lamina.activa .lamina-precio { opacity: 1; transform: rotate(-3deg); transition-delay: .4s; animation: latido 2.4s ease-in-out 1s infinite; }
+.lamina-arte { transform: translateY(20px) scale(.9); }
+.lamina.activa .lamina-arte { opacity: 1; transform: none; transition-delay: .1s; animation: flota 4s ease-in-out 1s infinite; }
+@keyframes flota { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes latido { 0%,100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(-3deg) scale(1.08); } }
+
+.banners-puntos { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.banners-puntos button { width: 26px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--moca-suave); overflow: hidden; cursor: pointer; }
+.banners-puntos button i { display: block; height: 100%; width: 0; background: var(--cafe); border-radius: 3px; }
+.banners-puntos button.corre i { animation: llena 5s linear forwards; }
+.banners-puntos button[aria-selected="true"] { width: 40px; }
+@keyframes llena { to { width: 100%; } }
+.portada { padding-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .lamina .cursiva, .lamina h2, .lamina-sub, .lamina-precio, .lamina-arte { opacity: 1; transform: none; } }
+.banners-pista { scroll-behavior: smooth; }
+.lamina-animal { width: 150px; height: 150px; background: #8A5A44; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
