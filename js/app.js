@@ -1,0 +1,285 @@
+/* Espiral Café: tienda, personalizador, blog y pedido por WhatsApp */
+(function () {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (tag, attrs = {}, html = '') => {
+    const n = document.createElement(tag);
+    for (const k in attrs) {
+      if (k === 'on') for (const ev in attrs.on) n.addEventListener(ev, attrs.on[ev]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    if (html) n.innerHTML = html;
+    return n;
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pesos = n => '$' + Math.round(n).toLocaleString('es-CO').replace(/,/g, '.');
+  const textoPrecio = p => (p == null ? 'Precio por confirmar' : pesos(p));
+  const clasePrecio = p => (p == null ? 'precio pendiente' : 'precio');
+
+  /* ---------- Dibujos ---------- */
+  const DIBUJOS = {
+    bolsa: (n = 1) => {
+      const una = (x, s) => `<g transform="translate(${x} 0) scale(${s})">
+        <path d="M14 30h72l-6 96H20z" fill="#C9A47C"/><rect x="10" y="12" width="80" height="22" rx="3" fill="#B48D63"/>
+        <path d="M18 16v14M30 16v14M42 16v14M54 16v14M66 16v14M78 16v14" stroke="#9E7A53" stroke-width="2"/>
+        <rect x="26" y="48" width="48" height="58" rx="7" fill="#FCF5EE"/>
+        <image href="img/logo/espiral-cafe.png" x="34" y="54" width="32" height="32"/>
+        <rect x="32" y="92" width="36" height="7" rx="3" fill="#3B261C"/></g>`;
+      if (n === 1) return `<svg viewBox="0 0 100 130">${una(0, 1)}</svg>`;
+      if (n === 2) return `<svg viewBox="0 0 170 130">${una(0, 1)}${una(70, 1)}</svg>`;
+      return `<svg viewBox="0 0 200 130">${una(0, .8)}${una(55, .8)}${una(110, .8)}</svg>`;
+    },
+    prensa: () => `<svg viewBox="0 0 100 130"><rect x="47" y="6" width="6" height="18" fill="#8F8A86"/><circle cx="50" cy="8" r="7" fill="#3B261C"/>
+      <rect x="22" y="22" width="56" height="10" rx="3" fill="#A9A39E"/><rect x="24" y="32" width="52" height="86" rx="6" fill="#5A3A2A"/>
+      <rect x="29" y="40" width="42" height="72" rx="4" fill="#7A4E36"/><path d="M76 46c16 0 16 50 0 50" fill="none" stroke="#3B261C" stroke-width="6"/>
+      <rect x="20" y="116" width="60" height="6" rx="3" fill="#A9A39E"/></svg>`,
+    vaso: () => `<svg viewBox="0 0 100 130"><rect x="18" y="12" width="64" height="14" rx="5" fill="#3B261C"/>
+      <path d="M22 26h56l-7 92H29z" fill="#FCF5EE" stroke="#E2CDBB"/><path d="M24 52h52l-3 34H27z" fill="#A8826F"/>
+      <image href="img/logo/espiral-crema.png" x="40" y="56" width="20" height="20"/></svg>`,
+    gorra: () => `<svg viewBox="0 0 120 100"><path d="M18 66c0-30 18-48 42-48s42 18 42 48z" fill="#3B261C"/>
+      <path d="M8 66h108c0 8-14 12-54 12S8 74 8 66z" fill="#2A1C15"/><circle cx="60" cy="18" r="4" fill="#2A1C15"/>
+      <image href="img/logo/espiral-crema.png" x="46" y="34" width="28" height="28"/></svg>`
+  };
+
+  const PRENDA_SVG = {
+    camiseta: { d: 'M70 18 C84 34 116 34 130 18 L172 36 L196 86 L164 100 L156 84 L156 196 L44 196 L44 84 L36 100 L4 86 L28 36 Z', estampa: { top: '30%', w: '34%', h: '34%' } },
+    buso: { d: 'M66 22 C70 6 130 6 134 22 L176 40 L198 150 L176 156 L160 92 L160 196 L40 196 L40 92 L24 156 L2 150 L24 40 Z M74 26 C84 50 116 50 126 26', estampa: { top: '33%', w: '30%', h: '30%' } }
+  };
+
+  /* ---------- Pedido (se guarda en el teléfono) ---------- */
+  const CLAVE = 'espiral-pedido-v1';
+  let pedido = [];
+  try { pedido = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { pedido = []; }
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pedido)); } catch (e) {} };
+
+  function agregar(item) {
+    const igual = pedido.find(p => p.clave === item.clave);
+    if (igual) igual.cant += item.cant; else pedido.push(item);
+    guardar(); pintarContador(); aviso('Agregado a tu pedido');
+  }
+  function pintarContador() {
+    const n = pedido.reduce((s, p) => s + p.cant, 0);
+    const c = $('#contador'); c.textContent = n; c.hidden = n === 0;
+  }
+  let temporizador;
+  function aviso(t) {
+    const a = $('#aviso'); a.textContent = t; a.hidden = false;
+    clearTimeout(temporizador); temporizador = setTimeout(() => (a.hidden = true), 1800);
+  }
+
+  function contadorCant(valor, cambio) {
+    const box = el('div', { class: 'contador-cant' });
+    const span = el('span', {}, String(valor));
+    box.append(
+      el('button', { type: 'button', 'aria-label': 'Quitar uno', on: { click: () => cambio(-1, span) } }, '−'),
+      span,
+      el('button', { type: 'button', 'aria-label': 'Agregar uno', on: { click: () => cambio(1, span) } }, '+')
+    );
+    return box;
+  }
+
+  /* ---------- Café ---------- */
+  function tarjetaCafe(c) {
+    const t = el('div', { class: 'tarjeta' });
+    t.innerHTML = `<div class="foto">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : DIBUJOS.bolsa(c.bolsas)}${c.etiqueta ? `<span class="chip">${esc(c.etiqueta)}</span>` : ''}</div>
+      <div class="cuerpo"><h3>${esc(c.nombre)}</h3><p>${esc(c.detalle)}</p></div>`;
+    const cuerpo = $('.cuerpo', t);
+    const sel = el('select', { class: 'selector', 'aria-label': 'Molienda' });
+    MOLIENDAS.forEach(m => sel.append(el('option', {}, esc(m))));
+    let cant = 1;
+    const fila = el('div', { class: 'fila' });
+    fila.append(
+      el('span', { class: clasePrecio(c.precio) }, textoPrecio(c.precio)),
+      contadorCant(1, (d, s) => { cant = Math.max(1, cant + d); s.textContent = cant; })
+    );
+    const btn = el('button', { class: 'boton principal', type: 'button', style: 'width:100%;margin-top:12px', on: {
+      click: () => agregar({ clave: c.id + '|' + sel.value, tipo: 'cafe', id: c.id, nombre: c.nombre, detalle: sel.value, precio: c.precio, cant, dibujo: 'bolsa', bolsas: c.bolsas })
+    } }, 'Agregar al pedido');
+    cuerpo.append(sel, fila, btn);
+    return t;
+  }
+
+  function tarjetaAccesorio(a) {
+    const t = el('div', { class: 'tarjeta' });
+    t.innerHTML = `<div class="foto">${a.foto ? `<img src="${esc(a.foto)}" alt="">` : DIBUJOS[a.dibujo]()}</div>
+      <div class="cuerpo"><h3>${esc(a.nombre)}</h3><p>${esc(a.detalle)}</p>
+      <div class="fila"><span class="${clasePrecio(a.precio)}">${textoPrecio(a.precio)}</span></div></div>`;
+    $('.fila', t).append(el('button', { class: 'boton peque', type: 'button', on: {
+      click: () => agregar({ clave: a.id, tipo: 'accesorio', id: a.id, nombre: a.nombre, detalle: '', precio: a.precio, cant: 1, dibujo: a.dibujo })
+    } }, 'Agregar'));
+    return t;
+  }
+
+  /* ---------- Personalizador ---------- */
+  const elegido = { prenda: PRENDAS[0].id, animal: ESPIRANIMALES[0].id, color: COLORES_PRENDA[0].hex, tinta: 'auto', talla: 'M' };
+  const imgAnimal = id => `img/espiranimales/${id}.png`;
+  const oscuro = hex => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
+  const tintaReal = () => (elegido.tinta === 'auto' ? (oscuro(elegido.color) ? '#F7E7D2' : '#1F1A17') : elegido.tinta);
+  const nombreDe = (lista, val, k = 'hex') => (lista.find(x => x[k] === val) || {}).nombre || '';
+
+  function mascara(n, src) { n.style.webkitMaskImage = n.style.maskImage = `url("${src}")`; return n; }
+
+  function vistaPrenda(cont, ops) {
+    const p = PRENDA_SVG[ops.prenda];
+    const sombra = oscuro(ops.color) ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)';
+    cont.innerHTML = `<svg class="prenda" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="luz${ops.id||''}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+      <path d="${p.d}" fill="${ops.color}" stroke="${sombra}" stroke-width="1.5" fill-rule="evenodd"/><path d="${p.d}" fill="url(#luz${ops.id||''})" fill-rule="evenodd"/></svg>`;
+    const e = mascara(el('div', { class: 'estampa' }), imgAnimal(ops.animal));
+    e.style.top = p.estampa.top; e.style.width = p.estampa.w; e.style.height = p.estampa.h; e.style.backgroundColor = ops.tinta;
+    cont.append(e);
+  }
+
+  function pintarPersonalizador() {
+    vistaPrenda($('#vista-prenda'), { ...elegido, tinta: tintaReal() });
+    $('#nombre-animal').textContent = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
+    $('#nombre-color').textContent = nombreDe(COLORES_PRENDA, elegido.color);
+    $('#nombre-tinta').textContent = nombreDe(COLORES_DIBUJO, elegido.tinta);
+    document.querySelectorAll('#personaliza [data-grupo]').forEach(b => b.setAttribute('aria-pressed', String(elegido[b.dataset.grupo] === b.dataset.valor)));
+    const pr = PRENDAS.find(x => x.id === elegido.prenda);
+    const pp = $('#precio-prenda'); pp.className = clasePrecio(pr.precio); pp.textContent = textoPrecio(pr.precio);
+  }
+
+  function armarPersonalizador() {
+    const boton = (grupo, valor, contenido, etiqueta, extra = {}) => el('button', Object.assign({ type: 'button', 'data-grupo': grupo, 'data-valor': valor, 'aria-label': etiqueta, 'aria-pressed': 'false', on: { click: () => { elegido[grupo] = valor; pintarPersonalizador(); } } }, extra), contenido);
+    PRENDAS.forEach(p => $('#sel-prenda').append(boton('prenda', p.id, esc(p.nombre), p.nombre)));
+    ESPIRANIMALES.forEach(a => {
+      const b = boton('animal', a.id, '', a.nombre);
+      b.append(mascara(el('div', { class: 'mascara' }), imgAnimal(a.id)));
+      $('#sel-animal').append(b);
+    });
+    COLORES_PRENDA.forEach(c => $('#sel-color').append(boton('color', c.hex, '', c.nombre, { style: `background:${c.hex}` })));
+    COLORES_DIBUJO.forEach(c => $('#sel-tinta').append(boton('tinta', c.hex, '', c.nombre, c.hex === 'auto' ? { class: 'auto' } : { style: `background:${c.hex}` })));
+    TALLAS.forEach(t => $('#sel-talla').append(boton('talla', t, t, 'Talla ' + t)));
+    $('#agregar-prenda').addEventListener('click', () => {
+      const pr = PRENDAS.find(x => x.id === elegido.prenda);
+      const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
+      const detalle = `${an} · prenda ${nombreDe(COLORES_PRENDA, elegido.color).toLowerCase()} · dibujo ${nombreDe(COLORES_DIBUJO, elegido.tinta) === 'Automático' ? (oscuro(elegido.color) ? 'crema' : 'negro') : nombreDe(COLORES_DIBUJO, elegido.tinta).toLowerCase()} · talla ${elegido.talla}`;
+      agregar({ clave: ['prenda', elegido.prenda, elegido.animal, elegido.color, elegido.tinta, elegido.talla].join('|'), tipo: 'prenda', id: elegido.prenda,
+        nombre: `${pr.nombre} Espiranimal`, detalle, precio: pr.precio, cant: 1, vista: { prenda: elegido.prenda, animal: elegido.animal, color: elegido.color, tinta: tintaReal() } });
+    });
+    pintarPersonalizador();
+  }
+
+  /* ---------- Blog ---------- */
+  const fechaBonita = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+  const entradaMini = b => el('a', { class: 'entrada-mini', href: '#blog/' + b.id },
+    `<div class="icono"><img src="img/logo/espiral-cafe.png" alt=""></div><div><small>${esc(b.tema)}</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
+
+  function mostrarEntrada(id) {
+    const b = BLOG.find(x => x.id === id);
+    if (!b) { location.hash = '#blog'; return; }
+    $('#articulo').innerHTML = `<p class="sobre">${esc(b.tema)}</p><h1>${esc(b.titulo)}</h1><p class="meta">${fechaBonita(b.fecha)}</p>
+      ${b.texto.map(p => `<p>${esc(p)}</p>`).join('')}
+      <div class="cta"><p>¿Te provocó un café?</p><a href="#cafe" class="boton principal">Ver el café</a></div>`;
+    document.title = b.titulo + ' · Espiral Café';
+  }
+
+  /* ---------- Hoja del pedido ---------- */
+  function miniatura(p) {
+    const m = el('div', { class: 'miniatura' });
+    if (p.tipo === 'prenda' && p.vista) { m.style.background = '#FFFFFF'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
+    else m.innerHTML = p.dibujo === 'bolsa' ? DIBUJOS.bolsa(p.bolsas === 2 ? 2 : 1) : DIBUJOS[p.dibujo]();
+    return m;
+  }
+
+  function pintarPedido() {
+    const items = $('#items'); items.innerHTML = '';
+    const vacio = pedido.length === 0;
+    $('#pedido-vacio').hidden = !vacio; $('#formulario').hidden = vacio;
+    pedido.forEach((p, i) => {
+      const fila = el('div', { class: 'item' });
+      fila.append(miniatura(p));
+      const info = el('div', { class: 'info' }, `<b>${esc(p.nombre)}</b>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ''}`);
+      const f = el('div', { class: 'fila' });
+      f.append(el('span', { class: clasePrecio(p.precio) }, p.precio == null ? 'Por confirmar' : pesos(p.precio * p.cant)),
+        contadorCant(p.cant, d => { p.cant += d; if (p.cant < 1) pedido.splice(i, 1); guardar(); pintarContador(); pintarPedido(); }));
+      info.append(f); fila.append(info); items.append(fila);
+    });
+    const conPrecio = pedido.filter(p => p.precio != null).reduce((s, p) => s + p.precio * p.cant, 0);
+    const pendientes = pedido.some(p => p.precio == null);
+    $('#total').textContent = pendientes ? (conPrecio ? pesos(conPrecio) + ' + por confirmar' : 'Por confirmar') : pesos(conPrecio);
+  }
+
+  function abrirHoja() { pintarPedido(); $('#velo').hidden = false; $('#hoja').hidden = false; document.body.style.overflow = 'hidden'; }
+  function cerrarHoja() { $('#velo').hidden = true; $('#hoja').hidden = true; document.body.style.overflow = ''; }
+
+  /* Datos del cliente: se recuerdan en el mismo teléfono para la próxima compra */
+  const CLAVE_DATOS = 'espiral-datos-v1';
+  function llenarFormulario() {
+    TIENDA.ciudades.forEach(c => $('#ciudad').append(el('option', {}, esc(c))));
+    TIENDA.pagos.forEach(c => $('#pago').append(el('option', {}, esc(c))));
+    $('#nota-envio').textContent = TIENDA.notaEnvio;
+    try { const d = JSON.parse(localStorage.getItem(CLAVE_DATOS)) || {}; for (const k in d) { const c = $('#formulario').elements[k]; if (c) c.value = d[k]; } } catch (e) {}
+  }
+
+  function mensajePedido(d) {
+    const lineas = ['Hola Espiral Café, quiero hacer este pedido:', ''];
+    pedido.forEach(p => {
+      lineas.push(`• ${p.cant} × ${p.nombre}${p.detalle ? ' — ' + p.detalle : ''}${p.precio != null ? ' = ' + pesos(p.precio * p.cant) : ' = precio por confirmar'}`);
+    });
+    lineas.push('', 'Total de productos: ' + $('#total').textContent, '(El domicilio se confirma por aquí)', '',
+      '*Datos de envío*', 'Nombre: ' + d.nombre, 'WhatsApp: ' + d.telefono, 'Ciudad: ' + d.ciudad, 'Barrio: ' + d.barrio, 'Dirección: ' + d.direccion);
+    if (d.indicaciones) lineas.push('Indicaciones: ' + d.indicaciones);
+    lineas.push('Forma de pago: ' + d.pago);
+    return lineas.join('\n');
+  }
+
+  function enviar(ev) {
+    ev.preventDefault();
+    const f = ev.target; const d = {}; let faltan = [];
+    ['nombre', 'telefono', 'ciudad', 'barrio', 'direccion', 'indicaciones', 'pago'].forEach(k => { d[k] = (f.elements[k].value || '').trim(); });
+    ['nombre', 'telefono', 'barrio', 'direccion'].forEach(k => { const vacio = !d[k]; f.elements[k].classList.toggle('mal', vacio); if (vacio) faltan.push(f.elements[k].closest('label').firstChild.textContent.trim()); });
+    const soloNumeros = d.telefono.replace(/\D/g, '');
+    if (d.telefono && soloNumeros.length < 10) { f.elements.telefono.classList.add('mal'); faltan.push('un WhatsApp de 10 números'); }
+    const err = $('#error');
+    if (faltan.length) { err.textContent = 'Falta: ' + faltan.join(', ') + '.'; err.hidden = false; return; }
+    err.hidden = true;
+    try { localStorage.setItem(CLAVE_DATOS, JSON.stringify(d)); } catch (e) {}
+    const url = 'https://wa.me/' + TIENDA.whatsapp + '?text=' + encodeURIComponent(mensajePedido(d));
+    window.location.href = url;
+  }
+
+  /* ---------- Navegación por pestañas ---------- */
+  function ir() {
+    const h = (location.hash || '#inicio').slice(1);
+    const [vista, sub] = h.split('/');
+    const destino = vista === 'blog' && sub ? 'entrada' : (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista') ? vista : 'inicio');
+    document.querySelectorAll('.vista').forEach(v => (v.hidden = v.id !== destino));
+    const tab = destino === 'entrada' ? 'blog' : destino;
+    document.querySelectorAll('.pestanas [data-tab]').forEach(a => { a.classList.toggle('activa', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (destino === 'entrada') mostrarEntrada(sub); else document.title = 'Espiral Café';
+    cerrarHoja();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Inicio ---------- */
+  function armar() {
+    CAFES.forEach(c => {
+      $('#lista-cafes').append(tarjetaCafe(c));
+      $('#inicio-cafes').append(el('a', { class: 'mini', href: '#cafe' },
+        `<div class="foto">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : DIBUJOS.bolsa(c.bolsas)}</div><b>${esc(c.corto)}</b><span>${textoPrecio(c.precio)}</span>`));
+    });
+    ACCESORIOS.forEach(a => $('#lista-accesorios').append(tarjetaAccesorio(a)));
+    BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(entradaMini(b)); if (i < 2) $('#inicio-blog').append(entradaMini(b)); });
+    const ban = $('#banner-animal'); ban.style.position = 'relative';
+    vistaPrenda(ban, { id: 'b', prenda: 'camiseta', animal: 'tigrillo', color: '#C99A2E', tinta: '#2A1C15' });
+    $('#pie-instagram').href = 'https://instagram.com/' + TIENDA.instagram;
+    $('#pie-whatsapp').href = 'https://wa.me/' + TIENDA.whatsapp;
+
+    armarPersonalizador();
+    llenarFormulario();
+    pintarContador();
+    $('#abrir-carrito').addEventListener('click', abrirHoja);
+    $('#cerrar-hoja').addEventListener('click', cerrarHoja);
+    $('#velo').addEventListener('click', cerrarHoja);
+    $('#formulario').addEventListener('submit', enviar);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja(); });
+    window.addEventListener('hashchange', ir);
+    ir();
+  }
+
+  // Para pruebas automáticas
+  window.__espiral = { mensajePedido, get pedido() { return pedido; } };
+  armar();
+})();

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espiral Café</title>
+<meta name="description" content="Café de especialidad tostado fresco. Pide por WhatsApp: café de 250 g, libra, al por mayor, métodos y camisetas Espiranimales.">
+<meta name="theme-color" content="#F9DCC4">
+<meta property="og:title" content="Espiral Café">
+<meta property="og:description" content="Café de especialidad tostado fresco. Pide por WhatsApp.">
+<meta property="og:image" content="img/logo/icono.png">
+<link rel="icon" href="img/logo/icono.png">
+<link rel="apple-touch-icon" href="img/logo/apple-touch-icon.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<header class="barra-sup">
+  <a href="#inicio" class="marca" aria-label="Espiral Café, inicio">
+    <img src="img/logo/espiral-cafe.png" alt="" width="34" height="34">
+    <img src="img/logo/texto-cafe.png" alt="Espiral Café" class="marca-texto" height="18">
+  </a>
+</header>
+
+<main id="app">
+
+  <!-- INICIO -->
+  <section id="inicio" class="vista" aria-label="Inicio">
+    <div class="portada">
+      <img src="img/logo/espiral-cafe.png" alt="" class="portada-espiral">
+      <p class="sobre">Café de especialidad · tostado fresco</p>
+      <h1>Un café que se queda contigo</h1>
+      <p class="sub">Tostado por una asociación de mujeres caficultoras de Antioquia. Lo pides aquí y te llega a la puerta.</p>
+      <a href="#cafe" class="boton principal">Comprar café</a>
+    </div>
+
+    <ul class="confianza">
+      <li><b>Pides por WhatsApp</b><span>sin registrarte</span></li>
+      <li><b>Tostado fresco</b><span>a pedido</span></li>
+      <li><b>Envíos</b><span>Medellín y alrededores</span></li>
+    </ul>
+
+    <h2 class="titulo-seccion">Nuestro café</h2>
+    <div class="carrusel" id="inicio-cafes"></div>
+
+    <a href="#personaliza" class="banner-personaliza">
+      <div>
+        <p class="sobre claro">Espiranimales</p>
+        <h3>Arma tu camiseta</h3>
+        <p>Elige el animal y los colores que más te gusten.</p>
+        <span class="boton claro">Personalizar</span>
+      </div>
+      <div class="banner-animal" id="banner-animal"></div>
+    </a>
+
+    <h2 class="titulo-seccion">Del blog <a href="#blog" class="ver-todo">Ver todo</a></h2>
+    <div id="inicio-blog" class="lista"></div>
+
+    <footer class="pie">
+      <img src="img/logo/texto-cafe.png" alt="Espiral Café" height="20">
+      <p>Café de especialidad de Antioquia</p>
+      <p><a id="pie-instagram" target="_blank" rel="noopener">Instagram</a> · <a id="pie-whatsapp" target="_blank" rel="noopener">WhatsApp</a></p>
+    </footer>
+  </section>
+
+  <!-- CAFÉ -->
+  <section id="cafe" class="vista" aria-label="Café" hidden>
+    <h1 class="titulo-grande">Café</h1>
+    <p class="intro">Elige la presentación y cómo lo quieres molido.</p>
+    <div id="lista-cafes" class="lista"></div>
+    <h2 class="titulo-seccion">Métodos y accesorios</h2>
+    <div id="lista-accesorios" class="lista"></div>
+  </section>
+
+  <!-- PERSONALIZA -->
+  <section id="personaliza" class="vista" aria-label="Personaliza" hidden>
+    <h1 class="titulo-grande">Personaliza</h1>
+    <p class="intro">Arma tu prenda con un Espiranimal.</p>
+
+    <div class="vista-prenda" id="vista-prenda" aria-live="polite"></div>
+    <p class="nota" style="margin-top:-8px">Vista de referencia: el dibujo se estampa tal como lo diseñó la artista.</p>
+
+    <div class="grupo">
+      <p class="etiqueta">Prenda</p>
+      <div class="segmentos" id="sel-prenda"></div>
+    </div>
+    <div class="grupo">
+      <p class="etiqueta">Espiranimal <span id="nombre-animal"></span></p>
+      <div class="rejilla-animales" id="sel-animal"></div>
+    </div>
+    <div class="grupo">
+      <p class="etiqueta">Color de la prenda <span id="nombre-color"></span></p>
+      <div class="muestras" id="sel-color"></div>
+    </div>
+    <div class="grupo">
+      <p class="etiqueta">Color del dibujo <span id="nombre-tinta"></span></p>
+      <div class="muestras" id="sel-tinta"></div>
+    </div>
+    <div class="grupo">
+      <p class="etiqueta">Talla</p>
+      <div class="segmentos" id="sel-talla"></div>
+    </div>
+    <div class="grupo fila-precio">
+      <span id="precio-prenda" class="precio"></span>
+      <button class="boton principal" id="agregar-prenda">Agregar al pedido</button>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section id="blog" class="vista" aria-label="Blog" hidden>
+    <h1 class="titulo-grande">Blog</h1>
+    <p class="intro">Noticias, recetas y cultura del café.</p>
+    <div id="lista-blog" class="lista"></div>
+  </section>
+
+  <!-- ENTRADA DEL BLOG -->
+  <section id="entrada" class="vista" aria-label="Entrada del blog" hidden>
+    <a href="#blog" class="volver">‹ Blog</a>
+    <article id="articulo"></article>
+  </section>
+
+</main>
+
+<!-- Barra de pestañas -->
+<nav class="pestanas" aria-label="Menú">
+  <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+  <a href="#cafe" data-tab="cafe"><svg viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg><span>Café</span></a>
+  <a href="#personaliza" data-tab="personaliza"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-2 3-4 3S8 5 8 3z"/></svg><span>Personaliza</span></a>
+  <a href="#blog" data-tab="blog"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg><span>Blog</span></a>
+  <button id="abrir-carrito" class="tab-carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pedido</span><b id="contador" hidden>0</b></button>
+</nav>
+
+<!-- Hoja del pedido -->
+<div class="velo" id="velo" hidden></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="titulo-hoja" hidden>
+  <div class="agarre"></div>
+  <div class="hoja-cabeza">
+    <h2 id="titulo-hoja">Tu pedido</h2>
+    <button class="cerrar" id="cerrar-hoja" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="hoja-cuerpo">
+    <div id="items"></div>
+    <div id="pedido-vacio" class="vacio">
+      <img src="img/logo/espiral-cafe.png" alt="" width="64">
+      <p>Tu pedido está vacío.</p>
+      <a href="#cafe" class="boton" id="ir-cafe">Ver el café</a>
+    </div>
+    <form id="formulario" novalidate>
+      <div class="total"><span>Total de productos</span><b id="total"></b></div>
+      <p class="nota" id="nota-envio"></p>
+      <h3>Datos para el envío</h3>
+      <label>Nombre<input name="nombre" autocomplete="name" required></label>
+      <label>WhatsApp<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 000 0000" required></label>
+      <label>Ciudad o municipio<select name="ciudad" id="ciudad" required></select></label>
+      <label>Barrio<input name="barrio" required></label>
+      <label>Dirección<input name="direccion" autocomplete="street-address" placeholder="Calle, número, apto o casa" required></label>
+      <label>Indicaciones <small>(opcional)</small><input name="indicaciones" placeholder="Portería, torre, horario…"></label>
+      <label>Forma de pago<select name="pago" id="pago" required></select></label>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" class="boton whatsapp">Enviar pedido por WhatsApp</button>
+      <p class="nota">Se abre WhatsApp con tu pedido listo. Solo tienes que tocar enviar.</p>
+    </form>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
