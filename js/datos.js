@@ -55,9 +55,7 @@ const CAFES = [
 
 /* Métodos y accesorios */
 const ACCESORIOS = [
-  { id: 'prensa', nombre: 'Prensa francesa', detalle: 'Vidrio y acero, 600 ml. La forma más fácil de un buen café.', precio: null, dibujo: 'prensa' },
-  { id: 'vaso', nombre: 'Vaso Espiral', detalle: 'Vaso reutilizable con tapa, con el espiral de la marca.', precio: null, dibujo: 'vaso' },
-  { id: 'gorra', nombre: 'Gorra Espiral', detalle: 'Gorra de algodón con el espiral bordado al frente.', precio: null, dibujo: 'gorra' }
+  { id: 'prensa', nombre: 'Prensa francesa', detalle: 'Vidrio y acero, 600 ml. La forma más fácil de un buen café.', precio: null, dibujo: 'prensa', foto: 'img/metodos/prensa.webp' }
 ];
 
 /* Personalizador: Espiranimales (archivos en img/espiranimales) */
@@ -149,17 +147,17 @@ const BLOG = [
 
 /* Calculadora de recetas: ratio = gramos de agua por cada gramo de café */
 const METODOS = [
-  { id: 'prensa', nombre: 'Prensa francesa', ratio: 15, molienda: 'gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
+  { foto: 'img/metodos/prensa.webp', id: 'prensa', nombre: 'Prensa francesa', ratio: 15, molienda: 'gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
     pasos: ['Echa el café molido grueso en la prensa.', 'Agrega el agua caliente y revuelve suave.', 'Tapa sin bajar el émbolo y espera 4 minutos.', 'Baja el émbolo despacio y sirve de una vez.'] },
-  { id: 'v60', nombre: 'Filtro V60', ratio: 16, molienda: 'media fina', temp: '92 a 96 °C', tiempo: '2 a 3 minutos',
+  { foto: 'img/metodos/v60.webp', id: 'v60', nombre: 'Filtro V60', ratio: 16, molienda: 'media fina', temp: '92 a 96 °C', tiempo: '2 a 3 minutos',
     pasos: ['Moja el filtro con agua caliente y bota esa agua.', 'Echa el café y vierte el doble de su peso en agua para que florezca 30 segundos.', 'Sigue vertiendo en círculos lentos hasta completar el agua.', 'Deja que termine de bajar y sirve.'] },
-  { id: 'chemex', nombre: 'Chemex', ratio: 16, molienda: 'media gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
+  { foto: 'img/metodos/chemex.webp', id: 'chemex', nombre: 'Chemex', ratio: 16, molienda: 'media gruesa', temp: '92 a 96 °C', tiempo: '4 minutos',
     pasos: ['Moja el filtro grueso y bota esa agua.', 'Florece el café 45 segundos con un poco de agua.', 'Vierte el resto en tandas, sin llenar hasta el borde.', 'Retira el filtro y sirve.'] },
-  { id: 'greca', nombre: 'Greca (moka)', ratio: 10, molienda: 'media fina', temp: 'agua caliente en la base', tiempo: '4 a 5 minutos',
+  { foto: 'img/metodos/greca.webp', id: 'greca', nombre: 'Greca (moka)', ratio: 10, molienda: 'media fina', temp: 'agua caliente en la base', tiempo: '4 a 5 minutos',
     pasos: ['Llena la base con agua caliente hasta la válvula.', 'Llena el filtro con café sin apretarlo.', 'Pon la greca a fuego medio con la tapa abierta.', 'Retírala apenas empiece a sonar y sirve.'] },
-  { id: 'aeropress', nombre: 'AeroPress', ratio: 14, molienda: 'media fina', temp: '85 a 92 °C', tiempo: '2 minutos',
+  { foto: 'img/metodos/aeropress.webp', id: 'aeropress', nombre: 'AeroPress', ratio: 14, molienda: 'media fina', temp: '85 a 92 °C', tiempo: '2 minutos',
     pasos: ['Pon el filtro mojado y el café en la AeroPress.', 'Agrega el agua y revuelve 10 segundos.', 'Espera 1 minuto y medio.', 'Presiona despacio durante unos 30 segundos.'] },
-  { id: 'frio', nombre: 'Café frío (cold brew)', ratio: 8, molienda: 'gruesa', temp: 'agua fría', tiempo: '12 a 18 horas',
+  { foto: 'img/metodos/frio.webp', id: 'frio', nombre: 'Café frío (cold brew)', ratio: 8, molienda: 'gruesa', temp: 'agua fría', tiempo: '12 a 18 horas',
     pasos: ['Mezcla el café molido grueso con agua fría en un frasco.', 'Tápalo y déjalo en la nevera de 12 a 18 horas.', 'Cuélalo con un filtro de tela o papel.', 'Sírvelo con hielo. Si queda muy fuerte, agrégale agua o leche.'] }
 ];
 const ML_POR_TAZA = 250;
@@ -176,10 +174,17 @@ const BANNERS = [
 
 /* La barra de café: herramientas que se tocan en el inicio */
 const BARRA = [
-  { id: 'molino', nombre: 'Molino manual', texto: 'Muele justo antes de preparar: el café recién molido guarda todos sus aromas. Grueso para prensa, medio para filtro, fino para greca.', metodo: null },
-  { id: 'tetera', nombre: 'Tetera de cuello de ganso', texto: 'Su pico delgado deja verter el agua despacio y en círculos. Es la clave de un buen filtro V60 o Chemex.', metodo: 'v60' },
-  { id: 'bascula', nombre: 'Báscula', texto: 'Pesar el café y el agua hace que tu taza salga igual de rica todos los días. La calculadora te dice cuánto.', metodo: 'prensa' },
-  { id: 'v60', nombre: 'Filtro V60', texto: 'Un cono con espiral por dentro que deja pasar el agua rápido: taza limpia, brillante y con notas de fruta.', metodo: 'v60' },
-  { id: 'prensa', nombre: 'Prensa francesa', texto: 'Cuatro minutos y un émbolo. Da un café con cuerpo, ideal para el chocolate y la panela de Espiral.', metodo: 'prensa' },
-  { id: 'greca', nombre: 'Greca', texto: 'La de la casa de la abuela. Café intenso y aromático, perfecto para tomar con leche.', metodo: 'greca' }
+  { foto: 'img/metodos/molino.webp', id: 'molino', nombre: 'Molino manual', texto: 'Muele justo antes de preparar: el café recién molido guarda todos sus aromas. Grueso para prensa, medio para filtro, fino para greca.', metodo: null },
+  { foto: 'img/metodos/tetera.webp', id: 'tetera', nombre: 'Tetera de cuello de ganso', texto: 'Su pico delgado deja verter el agua despacio y en círculos. Es la clave de un buen filtro V60 o Chemex.', metodo: 'v60' },
+  { foto: 'img/metodos/bascula.webp', id: 'bascula', nombre: 'Báscula', texto: 'Pesar el café y el agua hace que tu taza salga igual de rica todos los días. La calculadora te dice cuánto.', metodo: 'prensa' },
+  { foto: 'img/metodos/v60.webp', id: 'v60', nombre: 'Filtro V60', texto: 'Un cono con espiral por dentro que deja pasar el agua rápido: taza limpia, brillante y con notas de fruta.', metodo: 'v60' },
+  { foto: 'img/metodos/prensa.webp', id: 'prensa', nombre: 'Prensa francesa', texto: 'Cuatro minutos y un émbolo. Da un café con cuerpo, ideal para el chocolate y la panela de Espiral.', metodo: 'prensa' },
+  { foto: 'img/metodos/greca.webp', id: 'greca', nombre: 'Greca', texto: 'La de la casa de la abuela. Café intenso y aromático, perfecto para tomar con leche.', metodo: 'greca' }
+];
+
+/* Fotos de métodos y herramientas: Wikimedia Commons, licencias libres */
+const CREDITOS_FOTOS = [
+  'Molino: Jonn Leffmann (CC BY 4.0)', 'Tetera: Fumikas Sagisavas (CC0)', 'V60 y báscula: HungryHuy (CC BY 2.0)',
+  'Prensa francesa: KoeppiK (CC BY-SA 4.0)', 'Greca: Edward Charles Kendall (CC BY-SA 4.0)', 'Chemex: Hay Kranen (CC BY 4.0)',
+  'AeroPress: Bex Walton (CC BY 2.0)', 'Café frío: Sage Ross (CC BY-SA 3.0)'
 ];

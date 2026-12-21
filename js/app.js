@@ -52,6 +52,7 @@
   const CLAVE = 'espiral-pedido-v1';
   let pedido = [];
   try { pedido = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { pedido = []; }
+  pedido = pedido.filter(p => p.tipo !== 'accesorio' || ACCESORIOS.some(a => a.id === p.id));
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pedido)); } catch (e) {} };
 
   function agregar(item) {
@@ -108,7 +109,7 @@
       <div class="fila"></div></div>`;
     $('.fila', t).append(a.precio == null ? preguntarPrecio(a.nombre) : el('span', { class: 'precio' }, textoPrecio(a.precio)));
     $('.fila', t).append(el('button', { class: 'boton peque', type: 'button', on: {
-      click: () => agregar({ clave: a.id, tipo: 'accesorio', id: a.id, nombre: a.nombre, detalle: '', precio: a.precio, cant: 1, dibujo: a.dibujo })
+      click: () => agregar({ clave: a.id, tipo: 'accesorio', id: a.id, nombre: a.nombre, detalle: '', precio: a.precio, cant: 1, dibujo: a.dibujo, foto: a.foto })
     } }, 'Agregar'));
     return t;
   }
@@ -190,6 +191,8 @@
     const m = el('div', { class: 'miniatura' });
     if (p.tipo === 'prenda' && p.vista) { m.style.background = '#FFFFFF'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
     else if (p.tipo === 'cafe' && (CAFES.find(c => c.id === p.id) || {}).foto) m.innerHTML = `<img src="${esc(CAFES.find(c => c.id === p.id).foto)}" alt="">`;
+    else if (p.foto) m.innerHTML = `<img src="${esc(p.foto)}" alt="">`;
+    else if (p.dibujo && !DIBUJOS[p.dibujo]) m.innerHTML = '';
     else m.innerHTML = p.dibujo === 'bolsa' ? DIBUJOS.bolsa(p.bolsas === 2 ? 2 : 1) : DIBUJOS[p.dibujo]();
     return m;
   }
@@ -331,10 +334,13 @@
   };
 
   /* ---------- La barra de café ---------- */
+  function armarCreditos() {
+    const c = $('#creditos-fotos'); if (c) c.textContent = 'Fotos de métodos: ' + CREDITOS_FOTOS.join(' · ') + '. Vía Wikimedia Commons.';
+  }
   function armarBarra() {
     const caja = $('#barra-objetos'), info = $('#barra-info');
     BARRA.forEach((o, i) => {
-      const b = el('button', { type: 'button', class: 'herramienta', 'aria-label': o.nombre, 'aria-pressed': 'false', style: `--i:${i}` }, DIBUJOS_BARRA[o.id]);
+      const b = el('button', { type: 'button', class: 'herramienta', 'aria-label': o.nombre, 'aria-pressed': 'false', style: `--i:${i}` }, `<img src="${esc(o.foto)}" alt="" loading="lazy">`);
       b.addEventListener('click', () => {
         caja.querySelectorAll('.herramienta').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         info.innerHTML = `<b>${esc(o.nombre)}</b><p>${esc(o.texto)}</p>${o.metodo ? `<a href="#recetas" class="boton peque" data-metodo="${esc(o.metodo)}">Ver la receta</a>` : ''}`;
@@ -377,7 +383,7 @@
   }
   function armarGaleria() {
     CAFES.forEach(c => $('#estante-cafe').append(objeto('#cafe', c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : DIBUJOS.bolsa(c.bolsas), c.corto)));
-    ACCESORIOS.forEach(a => $('#estante-objetos').append(objeto('#cafe', DIBUJOS[a.dibujo](), a.nombre.split(' ')[0])));
+    METODOS.filter(m => ['prensa', 'greca', 'v60', 'chemex'].includes(m.id)).forEach(m => $('#estante-objetos').append(objeto('#recetas', `<span class="foto-objeto"><img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy"></span>`, m.nombre.split(' ')[0].replace('Filtro', 'V60'), () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); })));
     VITRINA.forEach(v => $('#estante-ropa').append(objeto('#personaliza', `<img src="${esc(v.foto)}" alt="${esc(nombreDe(ESPIRANIMALES, v.animal, 'id'))}" loading="lazy">`,
       nombreDe(ESPIRANIMALES, v.animal, 'id').split(' ')[0], () => { Object.assign(elegido, { prenda: v.prenda, animal: v.animal, color: v.color, tinta: 'auto' }); pintarPersonalizador(); })));
   }
@@ -404,7 +410,7 @@
     document.querySelectorAll('#metodos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === calc.metodo)));
   }
   function armarCalculadora() {
-    METODOS.forEach(m => $('#metodos').append(el('button', { type: 'button', 'data-id': m.id, on: { click: () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } } }, esc(m.nombre))));
+    METODOS.forEach(m => $('#metodos').append(el('button', { type: 'button', 'data-id': m.id, on: { click: () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } } }, `<img src="${esc(m.foto)}" alt="" loading="lazy"><span>${esc(m.nombre)}</span>`)));
     $('#tazas').addEventListener('input', e => { calc.tazas = +e.target.value; pintarCalculadora(); });
     $('#ratio').addEventListener('input', e => { calc.ratio = +e.target.value; pintarCalculadora(); });
     $('#r-comprar').addEventListener('click', () => { location.hash = '#cafe'; });
@@ -430,7 +436,7 @@
     armarPersonalizador();
     armarGaleria();
     armarBanners();
-    armarBarra();
+    armarBarra(); armarCreditos();
     profundidad();
     armarPerfil();
     armarCalculadora();
