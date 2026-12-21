@@ -14,7 +14,8 @@
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pesos = n => '$' + Math.round(n).toLocaleString('es-CO').replace(/,/g, '.');
-  const textoPrecio = p => (p == null ? 'Precio por confirmar' : pesos(p));
+  const textoPrecio = p => (p == null ? 'Pregunta el precio' : pesos(p));
+  const preguntarPrecio = nombre => el('a', { class: 'pregunta-precio', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + TIENDA.whatsapp + '?text=' + encodeURIComponent('Hola Espiral Café, ¿cuál es el precio de: ' + nombre + '?') }, 'Pregunta el precio');
   const clasePrecio = p => (p == null ? 'precio pendiente' : 'precio');
 
   /* ---------- Dibujos ---------- */
@@ -43,8 +44,8 @@
   };
 
   const PRENDA_SVG = {
-    camiseta: { d: 'M70 18 C84 34 116 34 130 18 L172 36 L196 86 L164 100 L156 84 L156 196 L44 196 L44 84 L36 100 L4 86 L28 36 Z', estampa: { top: '30%', w: '34%', h: '34%' } },
-    buso: { d: 'M66 22 C70 6 130 6 134 22 L176 40 L198 150 L176 156 L160 92 L160 196 L40 196 L40 92 L24 156 L2 150 L24 40 Z M74 26 C84 50 116 50 126 26', estampa: { top: '33%', w: '30%', h: '30%' } }
+    camiseta: { d: 'M70 18 C84 34 116 34 130 18 L172 36 L196 86 L164 100 L156 84 L156 196 L44 196 L44 84 L36 100 L4 86 L28 36 Z', estampa: { top: '25%', w: '30%', h: '42%' } },
+    buso: { d: 'M66 22 C70 6 130 6 134 22 L176 40 L198 150 L176 156 L160 92 L160 196 L40 196 L40 92 L24 156 L2 150 L24 40 Z M74 26 C84 50 116 50 126 26', estampa: { top: '36%', w: '27%', h: '36%' } }
   };
 
   /* ---------- Pedido (se guarda en el teléfono) ---------- */
@@ -90,7 +91,7 @@
     let cant = 1;
     const fila = el('div', { class: 'fila' });
     fila.append(
-      el('span', { class: clasePrecio(c.precio) }, textoPrecio(c.precio)),
+      c.precio == null ? preguntarPrecio(c.nombre) : el('span', { class: clasePrecio(c.precio) }, textoPrecio(c.precio)),
       contadorCant(1, (d, s) => { cant = Math.max(1, cant + d); s.textContent = cant; })
     );
     const btn = el('button', { class: 'boton principal', type: 'button', style: 'width:100%;margin-top:12px', on: {
@@ -104,7 +105,8 @@
     const t = el('div', { class: 'tarjeta' });
     t.innerHTML = `<div class="foto">${a.foto ? `<img src="${esc(a.foto)}" alt="">` : DIBUJOS[a.dibujo]()}</div>
       <div class="cuerpo"><h3>${esc(a.nombre)}</h3><p>${esc(a.detalle)}</p>
-      <div class="fila"><span class="${clasePrecio(a.precio)}">${textoPrecio(a.precio)}</span></div></div>`;
+      <div class="fila"></div></div>`;
+    $('.fila', t).append(a.precio == null ? preguntarPrecio(a.nombre) : el('span', { class: 'precio' }, textoPrecio(a.precio)));
     $('.fila', t).append(el('button', { class: 'boton peque', type: 'button', on: {
       click: () => agregar({ clave: a.id, tipo: 'accesorio', id: a.id, nombre: a.nombre, detalle: '', precio: a.precio, cant: 1, dibujo: a.dibujo })
     } }, 'Agregar'));
@@ -113,9 +115,9 @@
 
   /* ---------- Personalizador ---------- */
   const elegido = { prenda: PRENDAS[0].id, animal: ESPIRANIMALES[0].id, color: COLORES_PRENDA[0].hex, tinta: 'auto', talla: 'M' };
-  const imgAnimal = id => `img/espiranimales/${id}.png`;
+  const imgAnimal = id => { const a = ESPIRANIMALES.find(x => x.id === id); return a ? a.estampa : `img/espiranimales/${id}.webp`; };
   const oscuro = hex => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
-  const tintaReal = () => (elegido.tinta === 'auto' ? (oscuro(elegido.color) ? '#F7E7D2' : '#1F1A17') : elegido.tinta);
+  const tintaReal = () => (elegido.tinta === 'auto' ? (oscuro(elegido.color) ? '#F9DCC4' : '#3B261C') : elegido.tinta);
   const nombreDe = (lista, val, k = 'hex') => (lista.find(x => x[k] === val) || {}).nombre || '';
 
   function mascara(n, src) { n.style.webkitMaskImage = n.style.maskImage = `url("${src}")`; return n; }
@@ -132,12 +134,12 @@
 
   function pintarPersonalizador() {
     vistaPrenda($('#vista-prenda'), { ...elegido, tinta: tintaReal() });
-    $('#nombre-animal').textContent = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
+    $('#nombre-animal').textContent = nombreDe(ESPIRANIMALES, elegido.animal, 'id'); const cien = ESPIRANIMALES.find(x => x.id === elegido.animal); $('#cientifico').textContent = cien ? cien.cientifico : '';
     $('#nombre-color').textContent = nombreDe(COLORES_PRENDA, elegido.color);
     $('#nombre-tinta').textContent = nombreDe(COLORES_DIBUJO, elegido.tinta);
     document.querySelectorAll('#personaliza [data-grupo]').forEach(b => b.setAttribute('aria-pressed', String(elegido[b.dataset.grupo] === b.dataset.valor)));
     const pr = PRENDAS.find(x => x.id === elegido.prenda);
-    const pp = $('#precio-prenda'); pp.className = clasePrecio(pr.precio); pp.textContent = textoPrecio(pr.precio);
+    const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`${pr.nombre} Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio'; pp.textContent = pesos(pr.precio); }
   }
 
   function armarPersonalizador() {
@@ -154,7 +156,7 @@
     $('#agregar-prenda').addEventListener('click', () => {
       const pr = PRENDAS.find(x => x.id === elegido.prenda);
       const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
-      const detalle = `${an} · prenda ${nombreDe(COLORES_PRENDA, elegido.color).toLowerCase()} · dibujo ${nombreDe(COLORES_DIBUJO, elegido.tinta) === 'Automático' ? (oscuro(elegido.color) ? 'crema' : 'negro') : nombreDe(COLORES_DIBUJO, elegido.tinta).toLowerCase()} · talla ${elegido.talla}`;
+      const detalle = `${an} · prenda ${nombreDe(COLORES_PRENDA, elegido.color).toLowerCase()} · dibujo ${nombreDe(COLORES_DIBUJO, elegido.tinta) === 'Automático' ? (oscuro(elegido.color) ? 'crema' : 'café') : nombreDe(COLORES_DIBUJO, elegido.tinta).toLowerCase()} · talla ${elegido.talla}`;
       agregar({ clave: ['prenda', elegido.prenda, elegido.animal, elegido.color, elegido.tinta, elegido.talla].join('|'), tipo: 'prenda', id: elegido.prenda,
         nombre: `${pr.nombre} Espiranimal`, detalle, precio: pr.precio, cant: 1, vista: { prenda: elegido.prenda, animal: elegido.animal, color: elegido.color, tinta: tintaReal() } });
     });
@@ -163,15 +165,23 @@
 
   /* ---------- Blog ---------- */
   const fechaBonita = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+  const minutos = b => Math.max(1, Math.round(b.texto.join(' ').split(/\s+/).length / 200));
+  const entradaDestacada = b => el('a', { class: 'entrada-destacada', href: '#blog/' + b.id },
+    `<div class="portada-nota">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : '<img src="img/logo/espiral-cafe.png" alt="" class="nota-espiral">'}<span class="chip">Lo más reciente</span></div><div class="cuerpo"><small>${esc(b.tema)} · ${minutos(b)} min de lectura</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
   const entradaMini = b => el('a', { class: 'entrada-mini', href: '#blog/' + b.id },
-    `<div class="icono"><img src="img/logo/espiral-cafe.png" alt=""></div><div><small>${esc(b.tema)}</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
+    `<div class="icono"><img src="img/logo/espiral-cafe.png" alt=""></div><div><small>${esc(b.tema)} · ${minutos(b)} min</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
 
   function mostrarEntrada(id) {
     const b = BLOG.find(x => x.id === id);
     if (!b) { location.hash = '#blog'; return; }
-    $('#articulo').innerHTML = `<p class="sobre">${esc(b.tema)}</p><h1>${esc(b.titulo)}</h1><p class="meta">${fechaBonita(b.fecha)}</p>
+    const cafe = CAFES[0];
+    const compartir = 'https://wa.me/?text=' + encodeURIComponent(b.titulo + ' · Espiral Café ' + location.href.split('#')[0] + '#blog/' + b.id);
+    $('#articulo').innerHTML = `<p class="sobre">${esc(b.tema)}</p><h1>${esc(b.titulo)}</h1><p class="meta">${b.autor ? 'Por ' + esc(b.autor) + ' · ' : ''}${fechaBonita(b.fecha)} · ${minutos(b)} min de lectura</p>
+      ${b.foto ? `<img src="${esc(b.foto)}" alt="" class="nota-foto">` : ''}
+      <p class="entradilla">${esc(b.resumen)}</p>
       ${b.texto.map(p => `<p>${esc(p)}</p>`).join('')}
-      <div class="cta"><p>¿Te provocó un café?</p><a href="#cafe" class="boton principal">Ver el café</a></div>`;
+      <a class="compartir" href="${compartir}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <div class="cafe-historia"><img src="${esc(cafe.foto)}" alt=""><div><small>El café de esta historia</small><b>${esc(cafe.nombre)}</b><span>${esc(PERFIL.notas.join(' · '))}</span><a href="#cafe" class="boton principal peque">Pedirlo</a></div></div>`;
     document.title = b.titulo + ' · Espiral Café';
   }
 
@@ -308,6 +318,47 @@
     if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) reiniciar();
   }
 
+
+  /* Dibujos de la barra (línea fina, colores Japandi) */
+  const L = 'fill="none" stroke="#3B261C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  const DIBUJOS_BARRA = {
+    molino: `<svg viewBox="0 0 100 120"><path d="M50 8v14M50 14h26" ${L}/><circle cx="78" cy="14" r="5" fill="#70311B"/><path d="M34 26h32l-4 10H38z" fill="#C39F7B" stroke="#3B261C" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="36" width="40" height="66" rx="6" fill="#4A2915" stroke="#3B261C" stroke-width="3"/><path d="M36 50h28M36 62h28M36 74h28M36 86h28" stroke="#80644F" stroke-width="2"/><rect x="26" y="102" width="48" height="8" rx="3" fill="#3B261C"/></svg>`,
+    tetera: `<svg viewBox="0 0 120 120"><path d="M30 46h46v48a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#F0E7DE" stroke="#3B261C" stroke-width="3"/><path d="M30 60C16 56 10 38 6 24" ${L}/><path d="M76 54c14 0 14 34 0 34" ${L}/><path d="M38 46c0-10 30-10 30 0" fill="#C39F7B" stroke="#3B261C" stroke-width="3"/><circle cx="53" cy="34" r="4" fill="#3B261C"/><rect x="26" y="104" width="54" height="6" rx="3" fill="#4C4026"/></svg>`,
+    bascula: `<svg viewBox="0 0 120 120"><rect x="14" y="62" width="92" height="30" rx="8" fill="#221D1A"/><rect x="22" y="56" width="76" height="10" rx="4" fill="#80644F"/><rect x="40" y="70" width="40" height="14" rx="3" fill="#0F0D0C"/><text x="60" y="81" text-anchor="middle" font-family="monospace" font-size="11" fill="#F9DCC4">33.0 g</text><path d="M44 56c0-18 32-18 32 0" fill="#F0E7DE" stroke="#3B261C" stroke-width="3"/></svg>`,
+    v60: `<svg viewBox="0 0 120 120"><path d="M24 26h72L68 70H52z" fill="#F0E7DE" stroke="#3B261C" stroke-width="3" stroke-linejoin="round"/><path d="M40 34l14 22M60 32v26M80 34L66 56" stroke="#C39F7B" stroke-width="2"/><rect x="44" y="70" width="32" height="6" rx="2" fill="#3B261C"/><path d="M36 76h48v28a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8z" fill="#DCC3A5" fill-opacity=".5" stroke="#3B261C" stroke-width="3"/><path d="M38 96h44" stroke="#4A2915" stroke-width="10" stroke-opacity=".6"/></svg>`,
+    prensa: `<svg viewBox="0 0 100 120"><rect x="47" y="4" width="6" height="18" fill="#80644F"/><circle cx="50" cy="6" r="6" fill="#3B261C"/><rect x="22" y="20" width="56" height="9" rx="3" fill="#80644F"/><rect x="24" y="29" width="52" height="80" rx="6" fill="#F0E7DE" stroke="#3B261C" stroke-width="3"/><rect x="29" y="56" width="42" height="48" rx="3" fill="#4A2915"/><path d="M76 42c16 0 16 50 0 50" fill="none" stroke="#3B261C" stroke-width="6"/><rect x="20" y="108" width="60" height="6" rx="3" fill="#80644F"/></svg>`,
+    greca: `<svg viewBox="0 0 100 120"><path d="M30 56h40l6 50H24z" fill="#80644F" stroke="#3B261C" stroke-width="3" stroke-linejoin="round"/><path d="M34 56l-4-8h40l-4 8" fill="#C39F7B" stroke="#3B261C" stroke-width="3" stroke-linejoin="round"/><path d="M32 48l6-30h24l6 30z" fill="#80644F" stroke="#3B261C" stroke-width="3" stroke-linejoin="round"/><path d="M62 24c12 0 16 10 14 22" ${L}/><path d="M32 22l-10-4" ${L}/><circle cx="50" cy="14" r="5" fill="#221D1A"/></svg>`
+  };
+
+  /* ---------- La barra de café ---------- */
+  function armarBarra() {
+    const caja = $('#barra-objetos'), info = $('#barra-info');
+    BARRA.forEach((o, i) => {
+      const b = el('button', { type: 'button', class: 'herramienta', 'aria-label': o.nombre, 'aria-pressed': 'false', style: `--i:${i}` }, DIBUJOS_BARRA[o.id]);
+      b.addEventListener('click', () => {
+        caja.querySelectorAll('.herramienta').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        info.innerHTML = `<b>${esc(o.nombre)}</b><p>${esc(o.texto)}</p>${o.metodo ? `<a href="#recetas" class="boton peque" data-metodo="${esc(o.metodo)}">Ver la receta</a>` : ''}`;
+        info.classList.remove('entra'); void info.offsetWidth; info.classList.add('entra');
+        const enlace = $('a[data-metodo]', info);
+        if (enlace) enlace.addEventListener('click', () => { const m = METODOS.find(x => x.id === enlace.dataset.metodo); if (m) { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } });
+      });
+      caja.append(b);
+    });
+  }
+
+  /* ---------- Profundidad de los estantes ---------- */
+  function profundidad() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const capas = document.querySelectorAll('[data-profundidad]');
+    let pendiente = false;
+    const mover = () => {
+      pendiente = false; const h = window.innerHeight;
+      capas.forEach(c => { const r = c.getBoundingClientRect(); if (r.bottom < -100 || r.top > h + 100) return; const centro = (r.top + r.height / 2 - h / 2) / h; c.style.transform = `translateY(${(centro * -parseFloat(c.dataset.profundidad)).toFixed(1)}px)`; });
+    };
+    window.addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mover); } }, { passive: true });
+    mover();
+  }
+
   /* ---------- Perfil del café ---------- */
   function armarPerfil() {
     const colores = ['#D9772B', '#8A5A44', '#E0A42E'];
@@ -327,15 +378,8 @@
   function armarGaleria() {
     CAFES.forEach(c => $('#estante-cafe').append(objeto('#cafe', c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : DIBUJOS.bolsa(c.bolsas), c.corto)));
     ACCESORIOS.forEach(a => $('#estante-objetos').append(objeto('#cafe', DIBUJOS[a.dibujo](), a.nombre.split(' ')[0])));
-    const combos = [
-      { prenda: 'camiseta', animal: 'tigrillo', color: '#C99A2E', tinta: '#2A1C15' },
-      { prenda: 'buso', animal: 'oso', color: '#2F4A35', tinta: '#F7E7D2' },
-      { prenda: 'camiseta', animal: 'pajaro', color: '#F3E6D3', tinta: '#5A3A2A' },
-      { prenda: 'camiseta', animal: 'buho', color: '#5A3A2A', tinta: '#F7E7D2' },
-      { prenda: 'buso', animal: 'hojas-corazon', color: '#8C9A7B', tinta: '#1F1A17' }
-    ];
-    combos.forEach((c, i) => $('#estante-ropa').append(objeto('#personaliza', box => { box.style.height = '128px'; vistaPrenda(box, Object.assign({ id: 'g' + i }, c)); },
-      nombreDe(ESPIRANIMALES, c.animal, 'id'), () => { const t = { prenda: c.prenda, animal: c.animal, color: c.color, tinta: 'auto' }; Object.assign(elegido, t); pintarPersonalizador(); })));
+    VITRINA.forEach(v => $('#estante-ropa').append(objeto('#personaliza', `<img src="${esc(v.foto)}" alt="${esc(nombreDe(ESPIRANIMALES, v.animal, 'id'))}" loading="lazy">`,
+      nombreDe(ESPIRANIMALES, v.animal, 'id').split(' ')[0], () => { Object.assign(elegido, { prenda: v.prenda, animal: v.animal, color: v.color, tinta: 'auto' }); pintarPersonalizador(); })));
   }
 
   /* ---------- Calculadora de recetas ---------- */
@@ -377,15 +421,17 @@
       $('#lista-cafes').append(tarjetaCafe(c));
     });
     ACCESORIOS.forEach(a => $('#lista-accesorios').append(tarjetaAccesorio(a)));
-    BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(entradaMini(b)); if (i < 2) $('#inicio-blog').append(entradaMini(b)); });
+    BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); if (i < 2) $('#inicio-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); });
     const ban = $('#banner-animal'); ban.style.position = 'relative';
-    vistaPrenda(ban, { id: 'b', prenda: 'camiseta', animal: 'tigrillo', color: '#C99A2E', tinta: '#2A1C15' });
+    ban.innerHTML = '<img src="img/prendas/camiseta-oropendola-beige.webp" alt="" class="banner-foto">';
     $('#pie-instagram').href = 'https://instagram.com/' + TIENDA.instagram;
     $('#pie-whatsapp').href = 'https://wa.me/' + TIENDA.whatsapp;
 
     armarPersonalizador();
     armarGaleria();
     armarBanners();
+    armarBarra();
+    profundidad();
     armarPerfil();
     armarCalculadora();
     pintarEspirales();
@@ -396,7 +442,7 @@
     $('#velo').addEventListener('click', cerrarHoja);
     $('#formulario').addEventListener('submit', enviar);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja(); });
-    window.addEventListener('hashchange', ir);
+    window.addEventListener('hashchange', () => { if (document.startViewTransition && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { try { const t = document.startViewTransition(ir); t.ready.catch(() => {}); t.finished.catch(() => {}); } catch (e) { ir(); } } else ir(); });
     ir();
   }
 

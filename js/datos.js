@@ -62,14 +62,10 @@ const ACCESORIOS = [
 
 /* Personalizador: Espiranimales (archivos en img/espiranimales) */
 const ESPIRANIMALES = [
-  { id: 'tigrillo', nombre: 'Tigrillo' },
-  { id: 'oso', nombre: 'Oso' },
-  { id: 'buho', nombre: 'Búho' },
-  { id: 'pajaro', nombre: 'Pájaro' },
-  { id: 'hojas-corazon', nombre: 'Hojas' },
-  { id: 'grano', nombre: 'Grano' },
-  { id: 'olla-espiral', nombre: 'Olla' },
-  { id: 'vaso-frio', nombre: 'Vaso frío' }
+  { id: 'tigrillo', nombre: 'Tigrillo lanudo', cientifico: 'Leopardus pardinoides', estampa: 'img/estampas/tigrillo.webp' },
+  { id: 'oso-andino', nombre: 'Oso andino', cientifico: 'Tremarctos ornatus', estampa: 'img/estampas/oso-andino.webp' },
+  { id: 'oropendola', nombre: 'Oropéndola crestada', cientifico: 'Psarocolius decumanus', estampa: 'img/estampas/oropendola.webp' },
+  { id: 'buho', nombre: 'Búho currucutú', cientifico: 'Megascops choliba', estampa: 'img/estampas/buho.webp' }
 ];
 
 const PRENDAS = [
@@ -77,29 +73,39 @@ const PRENDAS = [
   { id: 'buso', nombre: 'Buso con capota', precio: null }
 ];
 
-const COLORES_PRENDA = [
-  { nombre: 'Crema', hex: '#F3E6D3' },
-  { nombre: 'Blanco', hex: '#FAFAF7' },
-  { nombre: 'Amarillo', hex: '#F2C84B' },
-  { nombre: 'Mostaza', hex: '#C99A2E' },
-  { nombre: 'Café', hex: '#5A3A2A' },
-  { nombre: 'Verde oscuro', hex: '#2F4A35' },
-  { nombre: 'Salvia', hex: '#8C9A7B' },
-  { nombre: 'Negro', hex: '#1F1A17' }
+const COLORES_PRENDA = [   /* paleta Japandi de las prendas */
+  { nombre: 'Blanco suave', hex: '#F0E7DE' },
+  { nombre: 'Beige', hex: '#DCC3A5' },
+  { nombre: 'Natural', hex: '#C39F7B' },
+  { nombre: 'Taupe', hex: '#80644F' },
+  { nombre: 'Verde musgo', hex: '#4C4026' },
+  { nombre: 'Negro suave', hex: '#221D1A' },
+  { nombre: 'Terracota', hex: '#70311B' },
+  { nombre: 'Nogal', hex: '#4A2915' }
 ];
 
 const COLORES_DIBUJO = [
   { nombre: 'Automático', hex: 'auto' },
-  { nombre: 'Negro', hex: '#1F1A17' },
-  { nombre: 'Crema', hex: '#F7E7D2' },
-  { nombre: 'Café', hex: '#5A3A2A' },
-  { nombre: 'Mostaza', hex: '#C99A2E' },
-  { nombre: 'Verde oscuro', hex: '#2F4A35' }
+  { nombre: 'Crema', hex: '#F9DCC4' },
+  { nombre: 'Café', hex: '#3B261C' }
+];
+
+/* Fotos de las prendas para la galería: { foto, prenda, animal, color } */
+const VITRINA = [
+  { foto: 'img/prendas/camiseta-tigrillo-terracota.webp', prenda: 'camiseta', animal: 'tigrillo', color: '#70311B' },
+  { foto: 'img/prendas/buso-oso-negro.webp', prenda: 'buso', animal: 'oso-andino', color: '#221D1A' },
+  { foto: 'img/prendas/camiseta-oropendola-beige.webp', prenda: 'camiseta', animal: 'oropendola', color: '#DCC3A5' },
+  { foto: 'img/prendas/buso-buho-musgo.webp', prenda: 'buso', animal: 'buho', color: '#4C4026' },
+  { foto: 'img/prendas/camiseta-oso-nogal.webp', prenda: 'camiseta', animal: 'oso-andino', color: '#4A2915' },
+  { foto: 'img/prendas/camiseta-buho-natural.webp', prenda: 'camiseta', animal: 'buho', color: '#C39F7B' },
+  { foto: 'img/prendas/buso-oropendola-beige.webp', prenda: 'buso', animal: 'oropendola', color: '#DCC3A5' },
+  { foto: 'img/prendas/camiseta-tigrillo-taupe.webp', prenda: 'camiseta', animal: 'tigrillo', color: '#80644F' }
 ];
 
 const TALLAS = ['S', 'M', 'L', 'XL', 'XXL'];
 
-/* Blog: la entrada más nueva va primero */
+/* Blog: la entrada más nueva va primero.
+   Campos opcionales: autor: 'Tu nombre', foto: 'img/blog/foto.webp' */
 const BLOG = [
   {
     id: 'prensa-francesa',
@@ -165,5 +171,15 @@ const BANNERS = [
   { sobre: 'Libra · 2 bolsas de 250 g', titulo: '$50.000', texto: 'Una para vos, otra para regalar', foto: 'img/fotos/libra-2x250.webp', enlace: '#cafe', estilo: 'moca' },
   { sobre: 'Domicilio', titulo: 'Gratis a todo Medellín', texto: 'Desde la segunda unidad', enlace: '#cafe', estilo: 'cafe', espiral: true },
   { sobre: 'Notas de sabor', titulo: 'Naranja · Chocolate · Panela', texto: '1.850 m · Lavado tradicional · Tueste medio', enlace: '#recetas', estilo: 'crema', notas: true, animal: 'grano' },
-  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Elige el animal y los colores', enlace: '#personaliza', estilo: 'mostaza', prenda: { prenda: 'camiseta', animal: 'tigrillo', color: '#F3E6D3', tinta: '#2A1C15' } }
+  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Elige el animal y los colores', enlace: '#personaliza', estilo: 'musgo', foto: 'img/prendas/camiseta-tigrillo-terracota.webp' }
+];
+
+/* La barra de café: herramientas que se tocan en el inicio */
+const BARRA = [
+  { id: 'molino', nombre: 'Molino manual', texto: 'Muele justo antes de preparar: el café recién molido guarda todos sus aromas. Grueso para prensa, medio para filtro, fino para greca.', metodo: null },
+  { id: 'tetera', nombre: 'Tetera de cuello de ganso', texto: 'Su pico delgado deja verter el agua despacio y en círculos. Es la clave de un buen filtro V60 o Chemex.', metodo: 'v60' },
+  { id: 'bascula', nombre: 'Báscula', texto: 'Pesar el café y el agua hace que tu taza salga igual de rica todos los días. La calculadora te dice cuánto.', metodo: 'prensa' },
+  { id: 'v60', nombre: 'Filtro V60', texto: 'Un cono con espiral por dentro que deja pasar el agua rápido: taza limpia, brillante y con notas de fruta.', metodo: 'v60' },
+  { id: 'prensa', nombre: 'Prensa francesa', texto: 'Cuatro minutos y un émbolo. Da un café con cuerpo, ideal para el chocolate y la panela de Espiral.', metodo: 'prensa' },
+  { id: 'greca', nombre: 'Greca', texto: 'La de la casa de la abuela. Café intenso y aromático, perfecto para tomar con leche.', metodo: 'greca' }
 ];

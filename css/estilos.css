@@ -477,3 +477,98 @@ h1, h2, h3, .serif, article p, .entrada-mini b, .banner-receta b, .resultado b {
 .banners-pista { scroll-behavior: smooth; }
 .lamina-animal { width: 150px; height: 150px; background: #8A5A44; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 .lamina-sub { letter-spacing: .08em; font-size: 13px; } .lamina-texto { padding-right: 0; }
+
+/* =========================================================
+   Paleta Japandi, barra de café, luz cálida y textura
+   ========================================================= */
+:root {
+  --blanco-suave: #F0E7DE; --beige: #DCC3A5; --natural: #C39F7B; --taupe: #80644F;
+  --musgo: #4C4026; --negro-suave: #221D1A; --terracota: #70311B; --nogal: #4A2915;
+  --rojo: #8A3A1F; --madera: #6B3F22; --madera-osc: #4A2915; --madera-clara: #8A5A36;
+}
+/* Textura de papel sobre toda la web */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"); }
+.chip { background: var(--terracota); }
+.tarjeta .precio:not(.pendiente), .lamina-precio { background: var(--terracota); }
+.lamina-musgo { color: var(--blanco-suave); }
+.lamina-musgo::before { background: url("../img/topo.svg") center/360px, radial-gradient(circle at 80% 40%, #6A5A38, var(--musgo) 70%); }
+.lamina-musgo .cursiva { color: #DCC3A5; } .lamina-musgo h2 { color: var(--blanco-suave); }
+.lamina-arte .foto-prenda { max-height: 220px; }
+
+/* Pregunta el precio */
+.pregunta-precio { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--musgo); color: var(--musgo); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.pregunta-precio::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #25D366; }
+#precio-prenda .pregunta-precio { font-size: 13px; }
+
+/* Personalizador con estampa de espalda */
+.cientifico { text-align: center; font: italic 15px/1.2 "Playfair", Georgia, serif; color: var(--taupe); margin: -8px 0 16px; }
+.rejilla-animales .mascara { background: var(--cafe); }
+.banner-foto { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0,0,0,.35)); }
+.objeto .pieza img { max-width: 140px; object-fit: contain; }
+
+/* Lámparas colgantes con luz cálida */
+.galeria, .barra { position: relative; }
+.lamparas { position: absolute; top: 0; left: 0; right: 0; height: 0; display: flex; justify-content: space-around; pointer-events: none; z-index: 2; }
+.lamparas span { position: relative; width: 2px; height: 46px; background: rgba(59,38,28,.5); }
+.lamparas span::before { content: ""; position: absolute; top: 44px; left: -16px; width: 34px; height: 20px; border-radius: 20px 20px 4px 4px; background: linear-gradient(180deg, var(--nogal), #2E190C); }
+.lamparas span::after { content: ""; position: absolute; top: 58px; left: -110px; width: 222px; height: 260px; background: radial-gradient(ellipse at 50% 0, rgba(255,205,140,.55), rgba(255,200,130,.18) 40%, transparent 70%); animation: titila 6s ease-in-out infinite; }
+.lamparas span:nth-child(2)::after { animation-delay: -2s; } .lamparas span:nth-child(3)::after { animation-delay: -4s; }
+@keyframes titila { 0%,100% { opacity: .9; } 50% { opacity: 1; } 52% { opacity: .82; } 54% { opacity: 1; } }
+.galeria { padding-top: 86px; background: radial-gradient(120% 70% at 50% 0, #FFF1E0, #EFDCC8 75%); }
+.estante { will-change: transform; }
+
+/* La barra: pared de listones de nogal y mostador */
+.barra { margin: 30px -16px 0; padding: 86px 16px 22px; text-align: center; overflow: hidden; color: var(--blanco-suave);
+  background:
+    radial-gradient(70% 40% at 50% 12%, rgba(255,196,120,.25), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #5A3420, var(--nogal) 60%, #3A2010); }
+.barra h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 32px; margin: 0 0 4px; color: #FFF3E6; }
+.barra .sobre.claro { color: var(--beige); }
+.intro.claro { color: #E2CBB3; margin-bottom: 12px; }
+.barra-objetos { display: flex; gap: 6px; overflow-x: auto; padding: 10px 6px 0; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; align-items: flex-end; position: relative; z-index: 1; }
+.barra-objetos::-webkit-scrollbar { display: none; }
+.herramienta { flex: 0 0 96px; height: 116px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; transition: transform .35s cubic-bezier(.2,.9,.3,1.4); transform-origin: bottom center; }
+.herramienta svg { height: 100%; width: 100%; filter: drop-shadow(0 8px 6px rgba(0,0,0,.35)); }
+.herramienta[aria-pressed="true"] { transform: translateY(-10px) scale(1.12); }
+.herramienta[aria-pressed="true"]::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -8px; height: 4px; border-radius: 2px; background: #FFD9A6; box-shadow: 0 0 12px #FFC27A; }
+.barra.visible .herramienta { animation: aparece-h .6s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i) * .08s + .2s); }
+@keyframes aparece-h { from { opacity: 0; transform: translateY(24px); } }
+.mostrador { height: 30px; margin: 0 -16px; position: relative; z-index: 0;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 17px), linear-gradient(180deg, #C39F7B, #A57F5B 40%, #7A5636);
+  box-shadow: 0 -2px 0 rgba(255,255,255,.25) inset, 0 14px 22px rgba(0,0,0,.35); }
+.barra-info { margin: 18px 4px 4px; background: rgba(240,231,222,.96); color: var(--cafe); border-radius: 20px; padding: 16px 18px; text-align: left; min-height: 72px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.barra-info b { font-family: "Playfair", Georgia, serif; font-size: 20px; display: block; margin-bottom: 4px; }
+.barra-info p { margin: 0 0 10px; font-size: 15px; color: #5B4639; }
+.barra-info p:last-child { margin: 0; }
+.barra-info.entra { animation: entraInfo .45s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes entraInfo { from { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(3px); } }
+
+/* Transiciones entre pestañas (navegadores que lo permiten) */
+::view-transition-old(root) { animation: vtSale .22s ease both; }
+::view-transition-new(root) { animation: vtEntra .32s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes vtSale { to { opacity: 0; filter: blur(6px); } }
+@keyframes vtEntra { from { opacity: 0; filter: blur(6px); transform: scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .lamparas span::after { animation: none; } .estante { transform: none !important; } }
+
+/* Blog tipo revista */
+.entrada-destacada { display: block; text-decoration: none; background: var(--papel); border-radius: 26px; overflow: hidden; box-shadow: var(--sombra); }
+.portada-nota { position: relative; aspect-ratio: 16/9; display: grid; place-items: center; background: url("../img/topo.svg") center/320px, radial-gradient(circle at 50% 40%, #FFF6EC, var(--beige)); }
+.portada-nota img { width: 100%; height: 100%; object-fit: cover; }
+.portada-nota img.nota-espiral { width: 110px; height: 110px; object-fit: contain; animation: gira 40s linear infinite; }
+.entrada-destacada .cuerpo { padding: 14px 18px 18px; }
+.entrada-destacada small, .entrada-mini small { color: var(--terracota); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.entrada-destacada b { display: block; font-family: "Playfair", Georgia, serif; font-size: 24px; line-height: 1.15; margin: 4px 0 6px; }
+.entrada-destacada span { color: var(--texto-2); font-size: 15px; }
+article .entradilla { font-style: italic; font-size: 21px; color: var(--taupe); border-left: 3px solid var(--terracota); padding-left: 14px; }
+article p:first-of-type::first-letter { }
+.nota-foto { width: 100%; border-radius: 20px; margin: 4px 0 18px; }
+.compartir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; border: 1.5px solid var(--musgo); color: var(--musgo); font-weight: 600; text-decoration: none; margin: 24px 0 16px; }
+.cafe-historia { display: flex; gap: 14px; align-items: center; background: var(--papel); border-radius: 22px; padding: 14px; box-shadow: var(--sombra); }
+.cafe-historia img { width: 92px; height: 110px; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(59,38,28,.25)); }
+.cafe-historia small { color: var(--terracota); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.cafe-historia b { display: block; font-family: "Playfair", Georgia, serif; font-size: 18px; margin: 2px 0; }
+.cafe-historia span { display: block; color: var(--texto-2); font-size: 14px; margin-bottom: 8px; }
+article p { font-family: "New York", Georgia, "Times New Roman", serif; font-weight: 400; } article .entradilla { font-family: "Playfair", Georgia, serif; }

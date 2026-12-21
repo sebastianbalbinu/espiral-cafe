@@ -7,8 +7,14 @@
 <meta name="description" content="Café de especialidad tostado fresco. Pide por WhatsApp: café de 250 g, libra, al por mayor, métodos y camisetas Espiranimales.">
 <meta name="theme-color" content="#F9DCC4">
 <meta property="og:title" content="Espiral Café">
-<meta property="og:description" content="Café de especialidad tostado fresco. Pide por WhatsApp.">
-<meta property="og:image" content="img/logo/icono.png">
+<meta property="og:description" content="Café de especialidad de Antioquia, tostado fresco. Notas de naranja, chocolate y panela. Pide por WhatsApp.">
+<meta property="og:image" content="https://sebastianbalbinu.github.io/espiral-cafe/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://sebastianbalbinu.github.io/espiral-cafe/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo/icono.png">
 <link rel="apple-touch-icon" href="img/logo/apple-touch-icon.png">
 <link rel="stylesheet" href="css/estilos.css">
@@ -61,12 +67,23 @@
     </ul>
 
     <div class="galeria revela">
+      <div class="lamparas" aria-hidden="true"><span></span><span></span><span></span></div>
       <p class="sobre">La galería</p>
       <h2>Los estantes de Espiral</h2>
       <p class="intro">Toca cualquier objeto para verlo.</p>
-      <div class="estante"><div class="repisa" id="estante-cafe"></div><div class="tabla"></div></div>
-      <div class="estante"><div class="repisa" id="estante-objetos"></div><div class="tabla"></div></div>
-      <div class="estante"><div class="repisa" id="estante-ropa"></div><div class="tabla"></div></div>
+      <div class="estante" data-profundidad="10"><div class="repisa" id="estante-cafe"></div><div class="tabla"></div></div>
+      <div class="estante" data-profundidad="18"><div class="repisa" id="estante-objetos"></div><div class="tabla"></div></div>
+      <div class="estante" data-profundidad="26"><div class="repisa" id="estante-ropa"></div><div class="tabla"></div></div>
+    </div>
+
+    <div class="barra revela">
+      <div class="lamparas" aria-hidden="true"><span></span><span></span></div>
+      <p class="sobre claro">La barra</p>
+      <h2>Herramientas del barista</h2>
+      <p class="intro claro">Toca cada una para conocerla.</p>
+      <div class="barra-objetos" id="barra-objetos"></div>
+      <div class="mostrador" aria-hidden="true"></div>
+      <div class="barra-info" id="barra-info" aria-live="polite"><p>Cada herramienta saca algo distinto de tu café.</p></div>
     </div>
 
     <a href="#personaliza" class="banner-personaliza revela">
@@ -108,10 +125,11 @@
   <!-- PERSONALIZA -->
   <section id="personaliza" class="vista" aria-label="Personaliza" hidden>
     <h1 class="titulo-grande">Personaliza</h1>
-    <p class="intro">Arma tu prenda con un Espiranimal.</p>
+    <p class="intro">Elige tu Espiranimal y el color de la prenda.</p>
 
     <div class="vista-prenda" id="vista-prenda" aria-live="polite"></div>
-    <p class="nota" style="margin-top:-8px">Vista de referencia: el dibujo se estampa tal como lo diseñó la artista.</p>
+    <p class="cientifico" id="cientifico"></p>
+    <p class="nota" style="margin-top:-8px">Logo pequeño al frente y el Espiranimal en la espalda. Vista de referencia.</p>
 
     <div class="grupo">
       <p class="etiqueta">Prenda</p>
