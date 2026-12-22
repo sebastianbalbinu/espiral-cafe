@@ -655,3 +655,14 @@ html, body { overflow-x: clip; max-width: 100%; }
 .item .miniatura > div.con-foto { border-radius: 14px; overflow: hidden; }
 .item .miniatura img.foto-camiseta { padding: 0; object-fit: cover; }
 .banner-animal.con-foto { border-radius: 18px; overflow: hidden; }
+
+/* Combo café + camiseta */
+.combo-caja { margin: 8px 0 26px; padding: 20px; border-radius: 22px; background: #3B261C; color: #F3E6D8; box-shadow: var(--sombra); }
+.combo-caja .sobre { color: #E9C9AE; }
+.combo-caja h3 { margin: 0 0 6px; font-size: 24px; }
+.combo-caja p { margin: 0 0 12px; font-size: 15px; color: #E3CDBB; }
+.combo-mol { display: block; font-size: 13px; color: #E9C9AE; margin-bottom: 12px; }
+.combo-mol select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 12px; border: 0; background: #FCF5EE; color: #2A1C15; }
+.combo-caja .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.combo-caja .precio { color: #FCF5EE; background: none !important; font-size: 28px; }
+.combo-caja .boton.principal { background: #F9DCC4; color: #3B261C; }

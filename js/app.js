@@ -160,7 +160,7 @@
       const lam = el(irAPersonalizar ? 'a' : 'button', Object.assign({ class: 'pieza-coleccion' + (oscuro(col.hex) ? ' oscura' : ''), style: `--tela:${col.hex}` }, irAPersonalizar ? { href: '#personaliza' } : { type: 'button' }));
       lam.innerHTML = `<div class="pc-cabeza"><span>${String(i + 1).padStart(2, '0')} / ${String(COLECCION.length).padStart(2, '0')}</span><span>Espiranimales</span></div>
         <img class="pc-arte" src="${esc(estampaDe(c.corte, c.color, c.animal))}" alt="${esc(a.nombre)}" loading="lazy">
-        <div class="pc-pie"><b>${esc(a.nombre)}</b><i>${esc(a.cientifico)}</i><p>${esc(c.historia)}</p><span class="pc-precio">${pesos(PRENDAS[0].precio)} <small>· ${esc(PROMO_CAMISETAS.texto)}</small></span><span class="pc-elegir">Hombre y mujer <em>Elegir →</em></span></div>`;
+        <div class="pc-pie"><b>${esc(a.nombre)}</b><i>${esc(a.cientifico)}</i><p>${esc(c.historia)}</p><span class="pc-precio">${pesos(PRENDAS[0].precio)} <small>· ${esc(PROMO_CAMISETAS.texto)}</small></span><span class="pc-elegir">Tela fría premium <em>Elegir →</em></span></div>`;
       lam.addEventListener('click', () => {
         Object.assign(elegido, { corte: c.corte, color: c.color, animal: c.animal });
         pintarColores(); pintarPersonalizador();
@@ -183,6 +183,15 @@
     pintarColeccion($('#coleccion'), false);
     pintarColeccion($('#coleccion-inicio'), true);
     MODELOS.forEach(m => $('#modelos').append(el('figure', {}, `<img src="${esc(m.foto)}" alt="${esc(m.texto)}" loading="lazy"><figcaption>${esc(m.texto)}</figcaption>`)));
+    MOLIENDAS.forEach(m => $('#combo-molienda').append(el('option', {}, esc(m))));
+    $('#agregar-combo').addEventListener('click', () => {
+      const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
+      const corte = (CORTES.find(c => c.id === elegido.corte) || {}).nombre || '';
+      const mol = $('#combo-molienda').value;
+      const detalle = `${COMBO.bolsas} bolsas de 250 g · ${mol} · camiseta ${an} · ${corte.toLowerCase()} · ${colorDe(elegido.corte, elegido.color).nombre.toLowerCase()} · talla ${elegido.talla}`;
+      agregar({ clave: ['combo', elegido.corte, elegido.color, elegido.animal, elegido.talla, mol].join('|'), tipo: 'combo', id: 'combo',
+        nombre: COMBO.nombre, detalle, precio: COMBO.precio, cant: 1, vista: vistaDe(elegido) });
+    });
     $('#agregar-prenda').addEventListener('click', () => {
       const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
       const corte = (CORTES.find(c => c.id === elegido.corte) || {}).nombre || '';
@@ -218,7 +227,7 @@
   /* ---------- Hoja del pedido ---------- */
   function miniatura(p) {
     const m = el('div', { class: 'miniatura' });
-    if (p.tipo === 'prenda' && p.vista) { m.style.background = '#F1EAE2'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
+    if ((p.tipo === 'prenda' || p.tipo === 'combo') && p.vista) { m.style.background = '#F1EAE2'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
     else if (p.tipo === 'cafe' && (CAFES.find(c => c.id === p.id) || {}).foto) m.innerHTML = `<img src="${esc(CAFES.find(c => c.id === p.id).foto)}" alt="">`;
     else if (p.foto) m.innerHTML = `<img src="${esc(p.foto)}" alt="">`;
     else if (p.dibujo && !DIBUJOS[p.dibujo]) m.innerHTML = '';
