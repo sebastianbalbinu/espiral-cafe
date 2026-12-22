@@ -640,3 +640,8 @@ html, body { overflow-x: clip; max-width: 100%; }
 .pc-precio small { font-family: inherit; font-size: 15px; opacity: .8; }
 .item-promo { background: rgba(201, 107, 74, .08); border-radius: 14px; padding: 10px 12px; }
 .item-promo .precio { color: var(--terracota); background: none !important; }
+
+/* Camiseta en el carrito: misma proporción que la vista grande */
+.item .miniatura > div { position: absolute !important; inset: 0; }
+.item .miniatura > div svg.prenda { position: absolute; inset: 6% 8% 4%; width: 84%; height: 90%; }
+.item .miniatura img.estampa-color { width: 31%; height: auto; padding: 0; object-fit: initial; top: 21%; }
