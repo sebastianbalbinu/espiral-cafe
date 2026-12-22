@@ -67,40 +67,53 @@ const ESPIRANIMALES = [
 ];
 
 const PRENDAS = [
-  { id: 'camiseta', nombre: 'Camiseta', precio: null },
-  { id: 'buso', nombre: 'Buso con capota', precio: null }
+  { id: 'camiseta', nombre: 'Camiseta', precio: null }
 ];
 
-const COLORES_PRENDA = [   /* paleta Japandi de las prendas */
-  { nombre: 'Blanco suave', hex: '#F0E7DE' },
-  { nombre: 'Beige', hex: '#DCC3A5' },
-  { nombre: 'Natural', hex: '#C39F7B' },
-  { nombre: 'Taupe', hex: '#80644F' },
-  { nombre: 'Verde musgo', hex: '#4C4026' },
-  { nombre: 'Negro suave', hex: '#221D1A' },
-  { nombre: 'Terracota', hex: '#70311B' },
-  { nombre: 'Nogal', hex: '#4A2915' }
+/* Cortes y colores reales de las camisetas (tela fría).
+   esquema = carpeta en img/camisetas/ con los estampados a color para esa tela */
+const CORTES = [
+  { id: 'hombre', nombre: 'Hombre', detalle: 'Básica Praga, tela fría' },
+  { id: 'mujer', nombre: 'Mujer', detalle: 'Básica, tela fría' }
 ];
+const COLORES_CAMISETA = {
+  hombre: [
+    { id: 'negro', nombre: 'Negro', hex: '#1C1C1C', esquema: 'negro' },
+    { id: 'verde-militar', nombre: 'Verde militar', hex: '#263423', esquema: 'verde-militar' },
+    { id: 'cafe', nombre: 'Café', hex: '#8B5E47', esquema: 'cafe' },
+    { id: 'camel', nombre: 'Camel', hex: '#E7D2B5', esquema: 'camel' },
+    { id: 'beige', nombre: 'Beige', hex: '#EEEAE1', esquema: 'beige' }
+  ],
+  mujer: [
+    { id: 'negra', nombre: 'Negra', hex: '#28201D', esquema: 'negro' },
+    { id: 'verde-militar', nombre: 'Verde militar', hex: '#364332', esquema: 'verde-militar' },
+    { id: 'caqui', nombre: 'Caqui', hex: '#D69575', esquema: 'camel' },
+    { id: 'camel', nombre: 'Camel', hex: '#E5C4A5', esquema: 'camel' },
+    { id: 'blanca', nombre: 'Blanca', hex: '#E7E2DE', esquema: 'beige' }
+  ]
+};
 
-const COLORES_DIBUJO = [
-  { nombre: 'Automático', hex: 'auto' },
-  { nombre: 'Crema', hex: '#F9DCC4' },
-  { nombre: 'Café', hex: '#3B261C' }
-];
-
-/* Fotos de las prendas para la galería: { foto, prenda, animal, color } */
+/* Camisetas que se muestran en el estante del inicio: { corte, color, animal } */
 const VITRINA = [
-  { foto: 'img/prendas/camiseta-tigrillo-terracota.webp', prenda: 'camiseta', animal: 'tigrillo', color: '#70311B' },
-  { foto: 'img/prendas/buso-oso-negro.webp', prenda: 'buso', animal: 'oso-andino', color: '#221D1A' },
-  { foto: 'img/prendas/camiseta-oropendola-beige.webp', prenda: 'camiseta', animal: 'oropendola', color: '#DCC3A5' },
-  { foto: 'img/prendas/buso-buho-musgo.webp', prenda: 'buso', animal: 'buho', color: '#4C4026' },
-  { foto: 'img/prendas/camiseta-oso-nogal.webp', prenda: 'camiseta', animal: 'oso-andino', color: '#4A2915' },
-  { foto: 'img/prendas/camiseta-buho-natural.webp', prenda: 'camiseta', animal: 'buho', color: '#C39F7B' },
-  { foto: 'img/prendas/buso-oropendola-beige.webp', prenda: 'buso', animal: 'oropendola', color: '#DCC3A5' },
-  { foto: 'img/prendas/camiseta-tigrillo-taupe.webp', prenda: 'camiseta', animal: 'tigrillo', color: '#80644F' }
+  { corte: 'hombre', color: 'negro', animal: 'buho' },
+  { corte: 'mujer', color: 'verde-militar', animal: 'oropendola' },
+  { corte: 'hombre', color: 'cafe', animal: 'oso-andino' },
+  { corte: 'mujer', color: 'caqui', animal: 'tigrillo' },
+  { corte: 'hombre', color: 'camel', animal: 'tigrillo' },
+  { corte: 'mujer', color: 'blanca', animal: 'oso-andino' },
+  { corte: 'hombre', color: 'verde-militar', animal: 'oropendola' },
+  { corte: 'mujer', color: 'camel', animal: 'oropendola' }
 ];
 
-const TALLAS = ['S', 'M', 'L', 'XL', 'XXL'];
+/* Fotos de modelos con la camiseta puesta */
+const MODELOS = [
+  { foto: 'img/modelos/hombre-buho-negro-espalda.webp', texto: 'Búho · negro' },
+  { foto: 'img/modelos/mujer-buho-negro-frente.webp', texto: 'Logo al pecho' },
+  { foto: 'img/modelos/mujer-buho-negro-espalda.webp', texto: 'Espalda' },
+  { foto: 'img/modelos/hombre-buho-negro-frente.webp', texto: 'Tela fría' }
+];
+
+const TALLAS = ['S', 'M', 'L', 'XL'];
 
 /* Blog: la entrada más nueva va primero.
    Campos opcionales: autor: 'Tu nombre', foto: 'img/blog/foto.webp' */
@@ -165,11 +178,12 @@ const GRAMOS_POR_CUCHARADA = 10; // cucharada sopera colmada, aproximado
 
 /* Banner que pasa de lado en el inicio (cambia cada pocos segundos) */
 const BANNERS = [
+  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Logo al pecho, el animal en la espalda', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/hombre-buho-negro.webp' },
+  { sobre: 'Búho currucutú', titulo: 'Megascops choliba', texto: 'Camiseta negra de tela fría', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/mujer-buho-negro.webp' },
   { sobre: 'Tostado fresco,', titulo: 'Pedí el tuyo', texto: 'Media libra · 250 g', precio: '$25.000', foto: 'img/fotos/bolsa-250.webp', enlace: '#cafe', estilo: 'crema' },
   { sobre: 'Libra · 2 bolsas de 250 g', titulo: '$50.000', texto: 'Una para vos, otra para regalar', foto: 'img/fotos/libra-2x250.webp', enlace: '#cafe', estilo: 'moca' },
   { sobre: 'Domicilio', titulo: 'Gratis a todo Medellín', texto: 'Desde la segunda unidad', enlace: '#cafe', estilo: 'cafe', espiral: true },
-  { sobre: 'Notas de sabor', titulo: 'Naranja · Chocolate · Panela', texto: '1.850 m · Lavado tradicional · Tueste medio', enlace: '#recetas', estilo: 'crema', notas: true, animal: 'grano' },
-  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Elige el animal y los colores', enlace: '#personaliza', estilo: 'musgo', foto: 'img/prendas/camiseta-tigrillo-terracota.webp' }
+  { sobre: 'Notas de sabor', titulo: 'Naranja · Chocolate · Panela', texto: '1.850 m · Lavado tradicional · Tueste medio', enlace: '#recetas', estilo: 'crema', notas: true, animal: 'grano' }
 ];
 
 /* La barra de café: herramientas que se tocan en el inicio */

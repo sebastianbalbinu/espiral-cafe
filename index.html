@@ -126,27 +126,23 @@
   <!-- PERSONALIZA -->
   <section id="personaliza" class="vista" aria-label="Personaliza" hidden>
     <h1 class="titulo-grande">Personaliza</h1>
-    <p class="intro">Elige tu Espiranimal y el color de la prenda.</p>
+    <p class="intro">Elige tu Espiranimal y el color de tu camiseta.</p>
 
     <div class="vista-prenda" id="vista-prenda" aria-live="polite"></div>
     <p class="cientifico" id="cientifico"></p>
     <p class="nota" style="margin-top:-8px">Logo pequeño al frente y el Espiranimal en la espalda. Vista de referencia.</p>
 
     <div class="grupo">
-      <p class="etiqueta">Prenda</p>
-      <div class="segmentos" id="sel-prenda"></div>
+      <p class="etiqueta">Camiseta <span id="detalle-corte"></span></p>
+      <div class="segmentos" id="sel-corte"></div>
     </div>
     <div class="grupo">
       <p class="etiqueta">Espiranimal <span id="nombre-animal"></span></p>
       <div class="rejilla-animales" id="sel-animal"></div>
     </div>
     <div class="grupo">
-      <p class="etiqueta">Color de la prenda <span id="nombre-color"></span></p>
+      <p class="etiqueta">Color de la camiseta <span id="nombre-color"></span></p>
       <div class="muestras" id="sel-color"></div>
-    </div>
-    <div class="grupo">
-      <p class="etiqueta">Color del dibujo <span id="nombre-tinta"></span></p>
-      <div class="muestras" id="sel-tinta"></div>
     </div>
     <div class="grupo">
       <p class="etiqueta">Talla</p>
@@ -156,6 +152,9 @@
       <span id="precio-prenda" class="precio"></span>
       <button class="boton principal" id="agregar-prenda">Agregar al pedido</button>
     </div>
+
+    <h2 class="titulo-seccion">Así se ve puesta</h2>
+    <div class="modelos" id="modelos"></div>
   </section>
 
   <!-- RECETAS Y BLOG -->

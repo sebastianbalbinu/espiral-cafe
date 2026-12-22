@@ -52,7 +52,7 @@
   const CLAVE = 'espiral-pedido-v1';
   let pedido = [];
   try { pedido = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { pedido = []; }
-  pedido = pedido.filter(p => p.tipo !== 'accesorio' || ACCESORIOS.some(a => a.id === p.id));
+  pedido = pedido.filter(p => (p.tipo !== 'accesorio' || ACCESORIOS.some(a => a.id === p.id)) && (p.tipo !== 'prenda' || (p.vista && p.vista.estampa)));
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pedido)); } catch (e) {} };
 
   function agregar(item) {
@@ -114,52 +114,59 @@
     return t;
   }
 
-  /* ---------- Personalizador ---------- */
-  const elegido = { prenda: PRENDAS[0].id, animal: ESPIRANIMALES[0].id, color: COLORES_PRENDA[0].hex, tinta: 'auto', talla: 'M' };
+  /* ---------- Personalizador (solo camisetas) ---------- */
+  const elegido = { corte: 'hombre', color: 'negro', animal: 'buho', talla: 'M' };
   const imgAnimal = id => { const a = ESPIRANIMALES.find(x => x.id === id); return a ? a.estampa : `img/espiranimales/${id}.webp`; };
   const oscuro = hex => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
-  const tintaReal = () => (elegido.tinta === 'auto' ? (oscuro(elegido.color) ? '#F9DCC4' : '#3B261C') : elegido.tinta);
   const nombreDe = (lista, val, k = 'hex') => (lista.find(x => x[k] === val) || {}).nombre || '';
+  const colorDe = (corte, id) => (COLORES_CAMISETA[corte] || []).find(c => c.id === id) || COLORES_CAMISETA[corte][0];
+  const estampaDe = (corte, color, animal) => `img/camisetas/${colorDe(corte, color).esquema}/${animal}.webp`;
+  const vistaDe = v => ({ color: colorDe(v.corte, v.color).hex, estampa: estampaDe(v.corte, v.color, v.animal) });
 
   function mascara(n, src) { n.style.webkitMaskImage = n.style.maskImage = `url("${src}")`; return n; }
 
   function vistaPrenda(cont, ops) {
-    const p = PRENDA_SVG[ops.prenda];
+    const p = PRENDA_SVG.camiseta;
     const sombra = oscuro(ops.color) ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)';
     cont.innerHTML = `<svg class="prenda" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="luz${ops.id||''}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
       <path d="${p.d}" fill="${ops.color}" stroke="${sombra}" stroke-width="1.5" fill-rule="evenodd"/><path d="${p.d}" fill="url(#luz${ops.id||''})" fill-rule="evenodd"/></svg>`;
-    const e = mascara(el('div', { class: 'estampa' }), imgAnimal(ops.animal));
-    e.style.top = p.estampa.top; e.style.width = p.estampa.w; e.style.height = p.estampa.h; e.style.backgroundColor = ops.tinta;
-    cont.append(e);
+    if (ops.estampa) { const e = el('img', { class: 'estampa-color', src: ops.estampa, alt: '', loading: 'lazy' }); cont.append(e); }
+  }
+
+  function pintarColores() {
+    const caja = $('#sel-color'); caja.innerHTML = '';
+    COLORES_CAMISETA[elegido.corte].forEach(c => caja.append(el('button', { type: 'button', 'data-grupo': 'color', 'data-valor': c.id, 'aria-label': c.nombre, 'aria-pressed': 'false', style: `background:${c.hex}`, on: { click: () => { elegido.color = c.id; pintarPersonalizador(); } } })));
   }
 
   function pintarPersonalizador() {
-    vistaPrenda($('#vista-prenda'), { ...elegido, tinta: tintaReal() });
+    if (!COLORES_CAMISETA[elegido.corte].some(c => c.id === elegido.color)) elegido.color = COLORES_CAMISETA[elegido.corte][0].id;
+    vistaPrenda($('#vista-prenda'), vistaDe(elegido));
+    document.querySelectorAll('#sel-animal .animal-color').forEach(i => { i.src = estampaDe(elegido.corte, elegido.color, i.dataset.animal); i.parentNode.style.background = colorDe(elegido.corte, elegido.color).hex; });
     $('#nombre-animal').textContent = nombreDe(ESPIRANIMALES, elegido.animal, 'id'); const cien = ESPIRANIMALES.find(x => x.id === elegido.animal); $('#cientifico').textContent = cien ? cien.cientifico : '';
-    $('#nombre-color').textContent = nombreDe(COLORES_PRENDA, elegido.color);
-    $('#nombre-tinta').textContent = nombreDe(COLORES_DIBUJO, elegido.tinta);
+    $('#nombre-color').textContent = colorDe(elegido.corte, elegido.color).nombre;
+    $('#detalle-corte').textContent = (CORTES.find(c => c.id === elegido.corte) || {}).detalle || '';
     document.querySelectorAll('#personaliza [data-grupo]').forEach(b => b.setAttribute('aria-pressed', String(elegido[b.dataset.grupo] === b.dataset.valor)));
-    const pr = PRENDAS.find(x => x.id === elegido.prenda);
-    const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`${pr.nombre} Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio'; pp.textContent = pesos(pr.precio); }
+    const pr = PRENDAS[0];
+    const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`Camiseta Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio'; pp.textContent = pesos(pr.precio); }
   }
 
   function armarPersonalizador() {
-    const boton = (grupo, valor, contenido, etiqueta, extra = {}) => el('button', Object.assign({ type: 'button', 'data-grupo': grupo, 'data-valor': valor, 'aria-label': etiqueta, 'aria-pressed': 'false', on: { click: () => { elegido[grupo] = valor; pintarPersonalizador(); } } }, extra), contenido);
-    PRENDAS.forEach(p => $('#sel-prenda').append(boton('prenda', p.id, esc(p.nombre), p.nombre)));
+    const boton = (grupo, valor, contenido, etiqueta, extra = {}) => el('button', Object.assign({ type: 'button', 'data-grupo': grupo, 'data-valor': valor, 'aria-label': etiqueta, 'aria-pressed': 'false', on: { click: () => { elegido[grupo] = valor; if (grupo === 'corte') pintarColores(); pintarPersonalizador(); } } }, extra), contenido);
+    CORTES.forEach(c => $('#sel-corte').append(boton('corte', c.id, esc(c.nombre), c.nombre)));
     ESPIRANIMALES.forEach(a => {
       const b = boton('animal', a.id, '', a.nombre);
-      b.append(mascara(el('div', { class: 'mascara' }), imgAnimal(a.id)));
+      b.append(el('img', { class: 'animal-color', alt: '', 'data-animal': a.id }));
       $('#sel-animal').append(b);
     });
-    COLORES_PRENDA.forEach(c => $('#sel-color').append(boton('color', c.hex, '', c.nombre, { style: `background:${c.hex}` })));
-    COLORES_DIBUJO.forEach(c => $('#sel-tinta').append(boton('tinta', c.hex, '', c.nombre, c.hex === 'auto' ? { class: 'auto' } : { style: `background:${c.hex}` })));
+    pintarColores();
     TALLAS.forEach(t => $('#sel-talla').append(boton('talla', t, t, 'Talla ' + t)));
+    MODELOS.forEach(m => $('#modelos').append(el('figure', {}, `<img src="${esc(m.foto)}" alt="${esc(m.texto)}" loading="lazy"><figcaption>${esc(m.texto)}</figcaption>`)));
     $('#agregar-prenda').addEventListener('click', () => {
-      const pr = PRENDAS.find(x => x.id === elegido.prenda);
       const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');
-      const detalle = `${an} · prenda ${nombreDe(COLORES_PRENDA, elegido.color).toLowerCase()} · dibujo ${nombreDe(COLORES_DIBUJO, elegido.tinta) === 'Automático' ? (oscuro(elegido.color) ? 'crema' : 'café') : nombreDe(COLORES_DIBUJO, elegido.tinta).toLowerCase()} · talla ${elegido.talla}`;
-      agregar({ clave: ['prenda', elegido.prenda, elegido.animal, elegido.color, elegido.tinta, elegido.talla].join('|'), tipo: 'prenda', id: elegido.prenda,
-        nombre: `${pr.nombre} Espiranimal`, detalle, precio: pr.precio, cant: 1, vista: { prenda: elegido.prenda, animal: elegido.animal, color: elegido.color, tinta: tintaReal() } });
+      const corte = (CORTES.find(c => c.id === elegido.corte) || {}).nombre || '';
+      const detalle = `${an} · ${corte.toLowerCase()} · ${colorDe(elegido.corte, elegido.color).nombre.toLowerCase()} · talla ${elegido.talla}`;
+      agregar({ clave: ['camiseta', elegido.corte, elegido.color, elegido.animal, elegido.talla].join('|'), tipo: 'prenda', id: 'camiseta',
+        nombre: 'Camiseta Espiranimal', detalle, precio: PRENDAS[0].precio, cant: 1, vista: vistaDe(elegido) });
     });
     pintarPersonalizador();
   }
@@ -302,6 +309,7 @@
       const a = el('a', { class: 'lamina lamina-' + b.estilo, href: b.enlace, 'aria-label': `${i + 1} de ${BANNERS.length}: ${b.sobre} ${b.titulo}` });
       let titulo = esc(b.titulo);
       if (b.notas) titulo = b.titulo.split(' · ').map((n, k) => `<span class="nota-${k}">${esc(n)}</span>`).join('');
+      if (b.fondo) a.style.setProperty("--fondo", `url("${new URL(b.fondo, location.href).href}")`);
       a.innerHTML = `<div class="lamina-texto"><p class="cursiva">${esc(b.sobre)}</p><h2 class="anton">${titulo}</h2>${b.texto ? `<p class="lamina-sub">${esc(b.texto)}</p>` : ''}${b.precio ? `<span class="lamina-precio">${esc(b.precio)}</span>` : ''}</div>
         <div class="lamina-arte">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : ''}${b.espiral ? '<img src="img/logo/espiral-crema.png" alt="" class="lamina-espiral">' : ''}</div>`;
       if (b.animal) $('.lamina-arte', a).append(mascara(el('div', { class: 'lamina-animal' }), imgAnimal(b.animal)));
@@ -384,8 +392,8 @@
   function armarGaleria() {
     CAFES.forEach(c => $('#estante-cafe').append(objeto('#cafe', c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : DIBUJOS.bolsa(c.bolsas), c.corto)));
     METODOS.filter(m => ['prensa', 'greca', 'v60', 'chemex'].includes(m.id)).forEach(m => $('#estante-objetos').append(objeto('#recetas', `<span class="foto-objeto"><img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy"></span>`, m.nombre.split(' ')[0].replace('Filtro', 'V60'), () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); })));
-    VITRINA.forEach(v => $('#estante-ropa').append(objeto('#personaliza', `<img src="${esc(v.foto)}" alt="${esc(nombreDe(ESPIRANIMALES, v.animal, 'id'))}" loading="lazy">`,
-      nombreDe(ESPIRANIMALES, v.animal, 'id').split(' ')[0], () => { Object.assign(elegido, { prenda: v.prenda, animal: v.animal, color: v.color, tinta: 'auto' }); pintarPersonalizador(); })));
+    VITRINA.forEach((v, k) => $('#estante-ropa').append(objeto('#personaliza', p => vistaPrenda(p, Object.assign({ id: 'vit' + k }, vistaDe(v))),
+      nombreDe(ESPIRANIMALES, v.animal, 'id').split(' ')[0], () => { Object.assign(elegido, { corte: v.corte, color: v.color, animal: v.animal }); pintarColores(); pintarPersonalizador(); })));
   }
 
   /* ---------- Calculadora de recetas ---------- */
@@ -429,7 +437,7 @@
     ACCESORIOS.forEach(a => $('#lista-accesorios').append(tarjetaAccesorio(a)));
     BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); if (i < 2) $('#inicio-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); });
     const ban = $('#banner-animal'); ban.style.position = 'relative';
-    ban.innerHTML = '<img src="img/prendas/camiseta-oropendola-beige.webp" alt="" class="banner-foto">';
+    vistaPrenda(ban, Object.assign({ id: 'banp' }, vistaDe({ corte: 'hombre', color: 'camel', animal: 'tigrillo' })));
     $('#pie-instagram').href = 'https://instagram.com/' + TIENDA.instagram;
     $('#pie-whatsapp').href = 'https://wa.me/' + TIENDA.whatsapp;
 
