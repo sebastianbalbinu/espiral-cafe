@@ -632,3 +632,11 @@ article p { font-family: "New York", Georgia, "Times New Roman", serif; font-wei
 /* Evita que la página se corra de lado en el celular */
 html, body { overflow-x: clip; max-width: 100%; }
 .pestanas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* Precio y promo de camisetas */
+.precio-camiseta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.chip-promo { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #FFF3E6; background: var(--terracota); padding: 3px 8px; border-radius: 999px; }
+.pc-precio { display: block; font-family: "Anton", Impact, sans-serif; font-size: 22px; letter-spacing: .02em; margin: -2px 0 10px; }
+.pc-precio small { font-family: inherit; font-size: 15px; opacity: .8; }
+.item-promo { background: rgba(201, 107, 74, .08); border-radius: 14px; padding: 10px 12px; }
+.item-promo .precio { color: var(--terracota); background: none !important; }

@@ -67,8 +67,11 @@ const ESPIRANIMALES = [
 ];
 
 const PRENDAS = [
-  { id: 'camiseta', nombre: 'Camiseta', precio: null }
+  { id: 'camiseta', nombre: 'Camiseta', precio: 70000 }
 ];
+
+/* Promoción: 2 camisetas por $120.000 (se aplica sola en el pedido) */
+const PROMO_CAMISETAS = { cantidad: 2, precio: 120000, texto: '2 por $120.000' };
 
 /* Cortes y colores reales de las camisetas (tela fría).
    esquema = carpeta en img/camisetas/ con los estampados a color para esa tela */
@@ -186,8 +189,8 @@ const GRAMOS_POR_CUCHARADA = 10; // cucharada sopera colmada, aproximado
 
 /* Banner que pasa de lado en el inicio (cambia cada pocos segundos) */
 const BANNERS = [
-  { sobre: 'Espiranimales', titulo: 'Arma tu camiseta', texto: 'Logo al pecho, el animal en la espalda', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/hombre-buho-negro.webp' },
-  { sobre: 'Búho currucutú', titulo: 'Megascops choliba', texto: 'Camiseta negra de tela fría', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/mujer-buho-negro.webp' },
+  { sobre: 'Promo camisetas', titulo: '2 por $120.000', texto: 'Una a $70.000 · elige animal y color', precio: 'Ahorra $20.000', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/hombre-buho-negro.webp' },
+  { sobre: 'Búho currucutú', titulo: 'Megascops choliba', texto: 'Camiseta de tela fría · $70.000', enlace: '#personaliza', estilo: 'foto', fondo: 'img/modelos/mujer-buho-negro.webp' },
   { sobre: 'Tostado fresco,', titulo: 'Pedí el tuyo', texto: 'Media libra · 250 g', precio: '$25.000', foto: 'img/fotos/bolsa-250.webp', enlace: '#cafe', estilo: 'crema' },
   { sobre: 'Libra · 2 bolsas de 250 g', titulo: '$50.000', texto: 'Una para vos, otra para regalar', foto: 'img/fotos/libra-2x250.webp', enlace: '#cafe', estilo: 'moca' },
   { sobre: 'Domicilio', titulo: 'Gratis a todo Medellín', texto: 'Desde la segunda unidad', enlace: '#cafe', estilo: 'cafe', espiral: true },

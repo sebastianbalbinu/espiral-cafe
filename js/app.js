@@ -147,7 +147,7 @@
     $('#detalle-corte').textContent = (CORTES.find(c => c.id === elegido.corte) || {}).detalle || '';
     document.querySelectorAll('#personaliza [data-grupo]').forEach(b => b.setAttribute('aria-pressed', String(elegido[b.dataset.grupo] === b.dataset.valor)));
     const pr = PRENDAS[0];
-    const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`Camiseta Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio'; pp.textContent = pesos(pr.precio); }
+    const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`Camiseta Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio-camiseta'; pp.innerHTML = `<span class="precio">${pesos(pr.precio)}</span><small class="chip-promo">${esc(PROMO_CAMISETAS.texto)}</small>`; }
   }
 
   function pintarColeccion(cont, irAPersonalizar) {
@@ -158,7 +158,7 @@
       const lam = el(irAPersonalizar ? 'a' : 'button', Object.assign({ class: 'pieza-coleccion' + (oscuro(col.hex) ? ' oscura' : ''), style: `--tela:${col.hex}` }, irAPersonalizar ? { href: '#personaliza' } : { type: 'button' }));
       lam.innerHTML = `<div class="pc-cabeza"><span>${String(i + 1).padStart(2, '0')} / ${String(COLECCION.length).padStart(2, '0')}</span><span>Espiranimales</span></div>
         <img class="pc-arte" src="${esc(estampaDe(c.corte, c.color, c.animal))}" alt="${esc(a.nombre)}" loading="lazy">
-        <div class="pc-pie"><b>${esc(a.nombre)}</b><i>${esc(a.cientifico)}</i><p>${esc(c.historia)}</p><span class="pc-elegir">Hombre y mujer <em>Elegir →</em></span></div>`;
+        <div class="pc-pie"><b>${esc(a.nombre)}</b><i>${esc(a.cientifico)}</i><p>${esc(c.historia)}</p><span class="pc-precio">${pesos(PRENDAS[0].precio)} <small>· ${esc(PROMO_CAMISETAS.texto)}</small></span><span class="pc-elegir">Hombre y mujer <em>Elegir →</em></span></div>`;
       lam.addEventListener('click', () => {
         Object.assign(elegido, { corte: c.corte, color: c.color, animal: c.animal });
         pintarColores(); pintarPersonalizador();
@@ -224,6 +224,12 @@
     return m;
   }
 
+  function descuentoPromo() {
+    const n = pedido.filter(p => p.tipo === 'prenda' && p.precio != null).reduce((s, p) => s + p.cant, 0);
+    const pares = Math.floor(n / PROMO_CAMISETAS.cantidad);
+    return pares * (PRENDAS[0].precio * PROMO_CAMISETAS.cantidad - PROMO_CAMISETAS.precio);
+  }
+
   function pintarPedido() {
     const items = $('#items'); items.innerHTML = '';
     const vacio = pedido.length === 0;
@@ -237,7 +243,9 @@
         contadorCant(p.cant, d => { p.cant += d; if (p.cant < 1) pedido.splice(i, 1); guardar(); pintarContador(); pintarPedido(); }));
       info.append(f); fila.append(info); items.append(fila);
     });
-    const conPrecio = pedido.filter(p => p.precio != null).reduce((s, p) => s + p.precio * p.cant, 0);
+    const dcto = descuentoPromo();
+    if (dcto > 0) items.append(el('div', { class: 'item item-promo' }, `<div class="info"><b>Promo ${esc(PROMO_CAMISETAS.texto)}</b><div class="fila"><span class="precio">−${pesos(dcto)}</span></div></div>`));
+    const conPrecio = pedido.filter(p => p.precio != null).reduce((s, p) => s + p.precio * p.cant, 0) - dcto;
     const pendientes = pedido.some(p => p.precio == null);
     $('#total').textContent = pendientes ? (conPrecio ? pesos(conPrecio) + ' + por confirmar' : 'Por confirmar') : pesos(conPrecio);
   }
@@ -259,6 +267,7 @@
     pedido.forEach(p => {
       lineas.push(`• ${p.cant} × ${p.nombre}${p.detalle ? ' — ' + p.detalle : ''}${p.precio != null ? ' = ' + pesos(p.precio * p.cant) : ' = precio por confirmar'}`);
     });
+    const dcto = descuentoPromo(); if (dcto > 0) lineas.push(`• Promo camisetas ${PROMO_CAMISETAS.texto} = −${pesos(dcto)}`);
     lineas.push('', 'Total de productos: ' + $('#total').textContent, '(El domicilio se confirma por aquí)', '',
       '*Datos de envío*', 'Nombre: ' + d.nombre, 'WhatsApp: ' + d.telefono, 'Ciudad: ' + d.ciudad, 'Barrio: ' + d.barrio, 'Dirección: ' + d.direccion);
     if (d.indicaciones) lineas.push('Indicaciones: ' + d.indicaciones);
