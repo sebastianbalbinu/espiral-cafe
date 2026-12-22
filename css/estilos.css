@@ -645,3 +645,13 @@ html, body { overflow-x: clip; max-width: 100%; }
 .item .miniatura > div { position: absolute !important; inset: 0; }
 .item .miniatura > div svg.prenda { position: absolute; inset: 6% 8% 4%; width: 84%; height: 90%; }
 .item .miniatura img.estampa-color { width: 31%; height: auto; padding: 0; object-fit: initial; top: 21%; }
+
+/* Fotos reales de camiseta (maniquí invisible) */
+.con-foto { background: #F1EAE2 !important; }
+.foto-camiseta { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vista-prenda.con-foto { aspect-ratio: 4 / 5; }
+.objeto .pieza.prenda-mini.con-foto { width: 120px; height: 150px; border-radius: 12px; overflow: hidden; }
+.objeto .pieza img.foto-camiseta { height: 100%; width: 100%; max-width: none; filter: none; }
+.item .miniatura > div.con-foto { border-radius: 14px; overflow: hidden; }
+.item .miniatura img.foto-camiseta { padding: 0; object-fit: cover; }
+.banner-animal.con-foto { border-radius: 18px; overflow: hidden; }

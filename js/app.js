@@ -121,11 +121,13 @@
   const nombreDe = (lista, val, k = 'hex') => (lista.find(x => x[k] === val) || {}).nombre || '';
   const colorDe = (corte, id) => (COLORES_CAMISETA[corte] || []).find(c => c.id === id) || COLORES_CAMISETA[corte][0];
   const estampaDe = (corte, color, animal) => `img/camisetas/${colorDe(corte, color).esquema}/${animal}.webp`;
-  const vistaDe = v => ({ color: colorDe(v.corte, v.color).hex, estampa: estampaDe(v.corte, v.color, v.animal) });
+  const fotoDe = (corte, color, animal) => `img/camisetas-foto/${corte}-${colorDe(corte, color).id}/${animal}.webp`;
+  const vistaDe = v => ({ color: colorDe(v.corte, v.color).hex, estampa: estampaDe(v.corte, v.color, v.animal), foto: fotoDe(v.corte, v.color, v.animal) });
 
   function mascara(n, src) { n.style.webkitMaskImage = n.style.maskImage = `url("${src}")`; return n; }
 
   function vistaPrenda(cont, ops) {
+    if (ops.foto) { cont.innerHTML = ''; cont.classList.add('con-foto'); cont.append(el('img', { class: 'foto-camiseta', src: ops.foto, alt: 'Camiseta Espiranimal, vista de espalda', loading: 'lazy' })); return; }
     const p = PRENDA_SVG.camiseta;
     const sombra = oscuro(ops.color) ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)';
     cont.innerHTML = `<svg class="prenda" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="luz${ops.id||''}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
@@ -216,7 +218,7 @@
   /* ---------- Hoja del pedido ---------- */
   function miniatura(p) {
     const m = el('div', { class: 'miniatura' });
-    if (p.tipo === 'prenda' && p.vista) { m.style.background = '#FFFFFF'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
+    if (p.tipo === 'prenda' && p.vista) { m.style.background = '#F1EAE2'; m.style.position = 'relative'; const v = el('div', { style: 'position:absolute;inset:0' }); m.append(v); vistaPrenda(v, Object.assign({ id: Math.random().toString(36).slice(2) }, p.vista)); }
     else if (p.tipo === 'cafe' && (CAFES.find(c => c.id === p.id) || {}).foto) m.innerHTML = `<img src="${esc(CAFES.find(c => c.id === p.id).foto)}" alt="">`;
     else if (p.foto) m.innerHTML = `<img src="${esc(p.foto)}" alt="">`;
     else if (p.dibujo && !DIBUJOS[p.dibujo]) m.innerHTML = '';
@@ -372,7 +374,7 @@
 
   /* ---------- La barra de café ---------- */
   function armarCreditos() {
-    const c = $('#creditos-fotos'); if (c) c.textContent = 'Fotos de métodos: ' + CREDITOS_FOTOS.join(' · ') + '. Vía Wikimedia Commons.';
+    const c = $('#creditos-fotos'); if (c) c.textContent = 'Fotos: ' + CREDITOS_FOTOS.join(' · ') + '. Métodos vía Wikimedia Commons.';
   }
   function armarBarra() {
     const caja = $('#barra-objetos'), info = $('#barra-info');

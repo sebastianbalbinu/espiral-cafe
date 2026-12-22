@@ -209,6 +209,7 @@ const BARRA = [
 
 /* Fotos de métodos y herramientas: Wikimedia Commons, licencias libres */
 const CREDITOS_FOTOS = [
+  'Camiseta base: mockupbee (Pexels, licencia libre)',
   'Molino: Jonn Leffmann (CC BY 4.0)', 'Tetera: Fumikas Sagisavas (CC0)', 'V60 y báscula: HungryHuy (CC BY 2.0)',
   'Prensa francesa: KoeppiK (CC BY-SA 4.0)', 'Greca: Edward Charles Kendall (CC BY-SA 4.0)', 'Chemex: Hay Kranen (CC BY 4.0)',
   'AeroPress: Bex Walton (CC BY 2.0)', 'Café frío: Sage Ross (CC BY-SA 3.0)'
