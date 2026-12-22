@@ -609,3 +609,26 @@ article p { font-family: "New York", Georgia, "Times New Roman", serif; font-wei
 .lamina-foto::before { background: linear-gradient(180deg, rgba(20,15,12,0) 50%, rgba(20,15,12,.85) 100%), var(--fondo) center 25% / cover no-repeat; }
 .lamina-foto .lamina-texto h2 { font-size: 30px; }
 .lamina-foto .lamina-sub { font-size: 12px; }
+
+/* Colección tipo lookbook */
+.coleccion { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 6px -16px 26px; padding: 6px 16px 14px; scrollbar-width: none; }
+.coleccion::-webkit-scrollbar { display: none; }
+.pieza-coleccion { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; position: relative; display: flex; flex-direction: column; aspect-ratio: 4 / 5.6; padding: 18px 18px 20px; border: 0; border-radius: 26px; text-align: left; text-decoration: none; cursor: pointer;
+  color: #2A1C15; background: var(--tela); box-shadow: 0 18px 40px -18px rgba(42,28,21,.55), inset 0 0 0 1px rgba(0,0,0,.05); overflow: hidden; }
+.pieza-coleccion::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.pieza-coleccion::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 70% at 50% 38%, rgba(255,255,255,.10), rgba(0,0,0,.14)); }
+.pieza-coleccion.oscura { color: #F3E6D8; }
+.pieza-coleccion > * { position: relative; z-index: 1; }
+.pc-cabeza { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; opacity: .75; }
+.pc-arte { flex: 1; min-height: 0; width: 74%; margin: 14px auto 12px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); }
+.pc-pie b { display: block; font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 27px; line-height: 1; letter-spacing: .01em; }
+.pc-pie i { display: block; font-family: "Playfair", Georgia, serif; font-size: 16px; margin: 4px 0 8px; opacity: .85; }
+.pc-pie p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.4; opacity: .85; }
+.pc-elegir { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid currentColor; border-color: rgba(127,127,127,.35); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.pc-elegir em { font-style: normal; font-weight: 700; }
+.pc-elegir em { white-space: nowrap; }
+
+/* Evita que la página se corra de lado en el celular */
+html, body { overflow-x: clip; max-width: 100%; }
+.pestanas { grid-template-columns: repeat(5, minmax(0, 1fr)); }

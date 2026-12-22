@@ -150,6 +150,24 @@
     const pp = $('#precio-prenda'); pp.innerHTML = ''; pp.className = ''; if (pr.precio == null) pp.append(preguntarPrecio(`Camiseta Espiranimal ${nombreDe(ESPIRANIMALES, elegido.animal, 'id')}`)); else { pp.className = 'precio'; pp.textContent = pesos(pr.precio); }
   }
 
+  function pintarColeccion(cont, irAPersonalizar) {
+    if (!cont) return;
+    COLECCION.forEach((c, i) => {
+      const a = ESPIRANIMALES.find(x => x.id === c.animal); if (!a) return;
+      const col = colorDe(c.corte, c.color);
+      const lam = el(irAPersonalizar ? 'a' : 'button', Object.assign({ class: 'pieza-coleccion' + (oscuro(col.hex) ? ' oscura' : ''), style: `--tela:${col.hex}` }, irAPersonalizar ? { href: '#personaliza' } : { type: 'button' }));
+      lam.innerHTML = `<div class="pc-cabeza"><span>${String(i + 1).padStart(2, '0')} / ${String(COLECCION.length).padStart(2, '0')}</span><span>Espiranimales</span></div>
+        <img class="pc-arte" src="${esc(estampaDe(c.corte, c.color, c.animal))}" alt="${esc(a.nombre)}" loading="lazy">
+        <div class="pc-pie"><b>${esc(a.nombre)}</b><i>${esc(a.cientifico)}</i><p>${esc(c.historia)}</p><span class="pc-elegir">Hombre y mujer <em>Elegir →</em></span></div>`;
+      lam.addEventListener('click', () => {
+        Object.assign(elegido, { corte: c.corte, color: c.color, animal: c.animal });
+        pintarColores(); pintarPersonalizador();
+        if (!irAPersonalizar) $('#vista-prenda').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      cont.append(lam);
+    });
+  }
+
   function armarPersonalizador() {
     const boton = (grupo, valor, contenido, etiqueta, extra = {}) => el('button', Object.assign({ type: 'button', 'data-grupo': grupo, 'data-valor': valor, 'aria-label': etiqueta, 'aria-pressed': 'false', on: { click: () => { elegido[grupo] = valor; if (grupo === 'corte') pintarColores(); pintarPersonalizador(); } } }, extra), contenido);
     CORTES.forEach(c => $('#sel-corte').append(boton('corte', c.id, esc(c.nombre), c.nombre)));
@@ -160,6 +178,8 @@
     });
     pintarColores();
     TALLAS.forEach(t => $('#sel-talla').append(boton('talla', t, t, 'Talla ' + t)));
+    pintarColeccion($('#coleccion'), false);
+    pintarColeccion($('#coleccion-inicio'), true);
     MODELOS.forEach(m => $('#modelos').append(el('figure', {}, `<img src="${esc(m.foto)}" alt="${esc(m.texto)}" loading="lazy"><figcaption>${esc(m.texto)}</figcaption>`)));
     $('#agregar-prenda').addEventListener('click', () => {
       const an = nombreDe(ESPIRANIMALES, elegido.animal, 'id');

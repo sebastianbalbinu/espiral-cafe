@@ -105,6 +105,14 @@ const VITRINA = [
   { corte: 'mujer', color: 'camel', animal: 'oropendola' }
 ];
 
+/* Colección: una lámina por Espiranimal, como un lookbook */
+const COLECCION = [
+  { animal: 'buho', corte: 'hombre', color: 'negro', historia: 'Pequeño y nocturno. Se oye al caer la tarde en los bosques de Antioquia.' },
+  { animal: 'oropendola', corte: 'hombre', color: 'verde-militar', historia: 'Teje nidos colgantes que se mecen en lo alto de los árboles.' },
+  { animal: 'oso-andino', corte: 'hombre', color: 'cafe', historia: 'El único oso de Suramérica. Guardián del bosque de niebla.' },
+  { animal: 'tigrillo', corte: 'hombre', color: 'camel', historia: 'Un felino pequeño y esquivo de las montañas andinas.' }
+];
+
 /* Fotos de modelos con la camiseta puesta */
 const MODELOS = [
   { foto: 'img/modelos/hombre-buho-negro-espalda.webp', texto: 'Búho · negro' },
