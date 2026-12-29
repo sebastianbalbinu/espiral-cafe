@@ -747,3 +747,13 @@ html, body { overflow-x: clip; max-width: 100%; }
 .una-cosa { margin: 10px 0 0; font-size: 12.5px; color: var(--texto-2); }
 #medida button, #intensidad button { flex: 1 1 0; padding: 6px 8px; }
 .cal-entradas label > span:first-child, .pro-entradas label > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Tarjeta para instalar la app ---------- */
+.lugar-instalar:empty { display: none; }
+.instalar { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 6px 12px; align-items: center; margin: 14px 0 6px; padding: 14px 40px 14px 14px; border-radius: var(--radio); background: linear-gradient(135deg, #3B261C, #5A3A2A); color: #FBEBDD; box-shadow: var(--sombra); }
+.instalar img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.instalar-texto b { display: block; font-family: "Playfair", Georgia, serif; font-size: 18px; color: #FFF3E6; }
+.instalar-texto span { display: block; font-size: 13px; line-height: 1.35; color: #E9D3C2; }
+.instalar .instalar-btn { grid-column: 1 / -1; width: 100%; background: var(--crema); color: var(--cafe); }
+.instalar-cerrar { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: #E9D3C2; font-size: 22px; cursor: pointer; }
+.instalar-ayuda { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13.5px; line-height: 1.4; background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; }

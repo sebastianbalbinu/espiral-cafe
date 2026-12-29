@@ -585,6 +585,47 @@
     armarCalibrador();
   }
 
+  /* ---------- App instalable (PWA) ---------- */
+  const CLAVE_INSTALAR = 'espiral-instalar-cerrado';
+  let avisoInstalar = null;
+  const enApp = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function cerradoHace() { try { const t = +localStorage.getItem(CLAVE_INSTALAR); return t ? (Date.now() - t) / 864e5 : Infinity; } catch (e) { return Infinity; } }
+  function pintarInstalar() {
+    const ocultar = enApp() || cerradoHace() < 14;
+    document.querySelectorAll('.lugar-instalar').forEach(l => {
+      if (ocultar) { l.innerHTML = ''; return; }
+      if (!l.firstElementChild) {
+        l.append($('#plantilla-instalar').content.cloneNode(true));
+        const caja = l.firstElementChild, ayuda = $('.instalar-ayuda', caja);
+        $('.instalar-btn', caja).addEventListener('click', async () => {
+          if (avisoInstalar) {
+            avisoInstalar.prompt();
+            try { const r = await avisoInstalar.userChoice; if (r && r.outcome === 'accepted') { avisoInstalar = null; pintarInstalar(); } } catch (e) {}
+            return;
+          }
+          ayuda.textContent = esIOS
+            ? 'En Safari, toca el botón Compartir (el cuadrito con la flecha hacia arriba) y luego "Agregar a inicio".'
+            : 'Abre el menú del navegador (los tres puntos) y toca "Instalar app" o "Agregar a la pantalla principal". En el computador, busca el ícono de instalar en la barra de la dirección.';
+          ayuda.hidden = !ayuda.hidden;
+        });
+        $('.instalar-cerrar', caja).addEventListener('click', () => { try { localStorage.setItem(CLAVE_INSTALAR, String(Date.now())); } catch (e) {} pintarInstalar(); });
+      }
+    });
+  }
+  function armarInstalar() {
+    if (enApp()) document.body.classList.add('en-app');
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; pintarInstalar(); });
+    window.addEventListener('appinstalled', () => { avisoInstalar = null; pintarInstalar(); });
+    pintarInstalar();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Acceso directo "Calibrar espresso"
+    if (new URLSearchParams(location.search).get('ir') === 'calibrador') {
+      elegirMetodo('espresso');
+      setTimeout(() => { const c = $('#calibrador'); if (c) c.scrollIntoView({ block: 'start' }); }, 450);
+    }
+  }
+
   /* ---------- Calibrador de espresso ---------- */
   const cal = { sabor: 'nose' };
   function armarCalibrador() {
@@ -675,6 +716,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja(); });
     window.addEventListener('hashchange', () => { if (document.startViewTransition && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { try { const t = document.startViewTransition(ir); t.ready.catch(() => {}); t.finished.catch(() => {}); } catch (e) { ir(); } } else ir(); });
     ir();
+    armarInstalar();
   }
 
   // Para pruebas automáticas

@@ -1,0 +1,31 @@
+{
+  "id": "./?app=espiral",
+  "name": "Espiral Café · Calculadora de café",
+  "short_name": "Espiral Café",
+  "description": "Calculadora de recetas para 8 métodos, en cucharadas o gramos, y calibrador de espresso. Con la tienda de Espiral Café a un toque.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "start_url": "./?app=1#recetas",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCF5EE",
+  "theme_color": "#3B261C",
+  "categories": ["food", "lifestyle", "shopping"],
+  "icons": [
+    { "src": "img/app/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "img/app/captura-1.webp", "sizes": "540x1168", "type": "image/webp", "form_factor": "narrow", "label": "Calculadora de recetas en casa" },
+    { "src": "img/app/captura-2.webp", "sizes": "540x1168", "type": "image/webp", "form_factor": "narrow", "label": "Modo barista con plan de vertidos" },
+    { "src": "img/app/captura-3.webp", "sizes": "540x1168", "type": "image/webp", "form_factor": "narrow", "label": "Calibrador de espresso" }
+  ],
+  "shortcuts": [
+    { "name": "Calculadora", "short_name": "Calculadora", "url": "./?app=1#recetas", "icons": [{ "src": "img/app/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Calibrar espresso", "short_name": "Espresso", "url": "./?app=1&ir=calibrador#recetas", "icons": [{ "src": "img/app/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Comprar café", "short_name": "Café", "url": "./?app=1#cafe", "icons": [{ "src": "img/app/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Camisetas Espiranimales", "short_name": "Camisetas", "url": "./?app=1#personaliza", "icons": [{ "src": "img/app/icono-192.png", "sizes": "192x192" }] }
+  ]
+}
