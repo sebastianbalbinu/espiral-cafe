@@ -394,7 +394,7 @@
         info.innerHTML = `<b>${esc(o.nombre)}</b><p>${esc(o.texto)}</p>${o.metodo ? `<a href="#recetas" class="boton peque" data-metodo="${esc(o.metodo)}">Ver la receta</a>` : ''}`;
         info.classList.remove('entra'); void info.offsetWidth; info.classList.add('entra');
         const enlace = $('a[data-metodo]', info);
-        if (enlace) enlace.addEventListener('click', () => { const m = METODOS.find(x => x.id === enlace.dataset.metodo); if (m) { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } });
+        if (enlace) enlace.addEventListener('click', () => elegirMetodo(enlace.dataset.metodo));
       });
       caja.append(b);
     });
@@ -431,42 +431,219 @@
   }
   function armarGaleria() {
     CAFES.forEach(c => $('#estante-cafe').append(objeto('#cafe', c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : DIBUJOS.bolsa(c.bolsas), c.corto)));
-    METODOS.filter(m => ['prensa', 'greca', 'v60', 'chemex'].includes(m.id)).forEach(m => $('#estante-objetos').append(objeto('#recetas', `<span class="foto-objeto"><img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy"></span>`, m.nombre.split(' ')[0].replace('Filtro', 'V60'), () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); })));
+    METODOS.filter(m => ['goteo', 'prensa', 'v60', 'greca', 'chemex'].includes(m.id)).forEach(m => $('#estante-objetos').append(objeto('#recetas', `<span class="foto-objeto ilus"><img src="${esc(m.ilus)}" alt="${esc(m.nombre)}" loading="lazy"></span>`, m.corto, () => elegirMetodo(m.id))));
     VITRINA.forEach((v, k) => $('#estante-ropa').append(objeto('#personaliza', p => vistaPrenda(p, Object.assign({ id: 'vit' + k }, vistaDe(v))),
       nombreDe(ESPIRANIMALES, v.animal, 'id').split(' ')[0], () => { Object.assign(elegido, { corte: v.corte, color: v.color, animal: v.animal }); pintarColores(); pintarPersonalizador(); })));
   }
 
-  /* ---------- Calculadora de recetas ---------- */
-  const calc = { metodo: METODOS[0].id, ratio: METODOS[0].ratio, tazas: 2 };
   function lleno(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--lleno', p + '%'); }
-  function pintarCalculadora() {
-    const m = METODOS.find(x => x.id === calc.metodo);
-    const agua = calc.tazas * ML_POR_TAZA, cafe = Math.round(agua / calc.ratio);
-    const cuch = cafe / GRAMOS_POR_CUCHARADA;
+  /* ---------- Calculadora de recetas ---------- */
+  const CLAVE_MODO = 'espiral-modo-calc';
+  const coma = n => String(n).replace('.', ',');
+  const medio = n => { const r = Math.round(n * 2) / 2; if (r <= 0) return '½'; const e = Math.floor(r); return (e ? e : '') + (r % 1 ? '½' : ''); };
+  const redondo = (n, d = 1) => { const f = 10 ** d; return Math.round(n * f) / f; };
+  const AGUA_PRO = { goteo: 750, prensa: 500, v60: 300, chemex: 500, greca: 280, aeropress: 220, frio: 600, espresso: 36 };
+  let modoGuardado = 'casa'; try { modoGuardado = localStorage.getItem(CLAVE_MODO) || 'casa'; } catch (e) {}
+  const calc = { modo: modoGuardado === 'pro' ? 'pro' : 'casa', metodo: 'goteo', tazas: 2, tamano: 'taza', greca: 3, shot: 'doble', intensidad: 'normal', medida: 'grande', pAgua: 750, pRatio: 16.5 };
+  const metodoActual = () => METODOS.find(x => x.id === calc.metodo);
+
+  function elegirMetodo(id) {
+    const m = METODOS.find(x => x.id === id); if (!m) return;
+    calc.metodo = m.id; calc.pRatio = m.ratio; calc.pAgua = AGUA_PRO[m.id] || 300;
+    if (m.taza !== 'jarra' && calc.tamano === 'jarra') calc.tamano = 'taza';
+    const img = $('#calc-ilus');
+    if (img.getAttribute('src') !== m.ilus) { img.classList.remove('entra'); void img.offsetWidth; img.src = m.ilus; img.classList.add('entra'); }
+    pintarCalculadora();
+    const chip = document.querySelector(`#metodos [data-id="${m.id}"]`), tira = $('#metodos');
+    if (chip && tira) tira.scrollTo({ left: chip.offsetLeft - (tira.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+  }
+
+  function botonesOpcion(caja, lista, actual, alElegir) {
+    caja.innerHTML = '';
+    lista.forEach(o => caja.append(el('button', { type: 'button', 'data-v': o.v, 'aria-pressed': String(o.v === actual), on: { click: () => alElegir(o.v) } }, o.html)));
+  }
+
+  function recetaCasa(m) {
+    const ajuste = { suave: m.id === 'frio' ? 1 : 1.5, normal: 0, fuerte: m.id === 'frio' ? -1 : -1.5 }[calc.intensidad];
+    let ratio = m.ratio + ajuste, agua, nota = '', aguaTxt, aguaU = 'de agua';
+    if (m.taza === 'greca') { const g = GRECAS.find(x => x.tazas === calc.greca) || GRECAS[1]; agua = g.agua; ratio = m.ratio; nota = 'En greca manda el filtro: llénalo hasta el borde, sin apretar. La medida es para que sepas cuánto café comprar y moler.'; }
+    else if (m.taza === 'espresso') { const doble = calc.shot === 'doble'; const dosis = doble ? 18 : 9; agua = dosis * 2; ratio = 2; aguaU = 'de espresso en la taza'; nota = 'El espresso se mide pesando la taza. Si no sale rico, usa el calibrador de abajo.'; }
+    else {
+      const t = calc.tamano === 'jarra' ? { ml: ML_TAZA_JARRA } : (TAZAS.find(x => x.id === calc.tamano) || TAZAS[1]);
+      agua = calc.tazas * t.ml;
+      if (m.id === 'frio') { nota = `Rinde ${calc.tazas} ${calc.tazas === 1 ? 'vaso' : 'vasos'} cuando lo rebajas mitad y mitad con agua o leche.`; agua = agua / 2; }
+      if (m.taza === 'jarra') nota = `Llena el tanque hasta la rayita ${medio(agua / ML_TAZA_JARRA)} de la jarra. Ojo: cada rayita es de unos ${ML_TAZA_JARRA} ml, no una taza grande.`;
+    }
+    agua = Math.round(agua);
+    const cafe = Math.round(agua / ratio);
+    aguaTxt = agua + (m.taza === 'espresso' ? ' g' : ' ml');
+    return { cafe, agua, aguaTxt, aguaU, ratio, nota };
+  }
+
+  function pintarCasa(m) {
+    const r = recetaCasa(m);
     const salta = (n, v) => { if (n.textContent !== v) { n.textContent = v; n.classList.remove('cambio'); void n.offsetWidth; n.classList.add('cambio'); } };
-    salta($('#r-cafe'), cafe + ' g'); salta($('#r-agua'), agua + ' ml');
-    $('#r-cucharadas').textContent = '≈ ' + (Math.round(cuch * 2) / 2).toString().replace('.', ',') + ' cucharadas colmadas';
-    $('#r-temp').textContent = m.temp;
-    $('#tazas-txt').textContent = calc.tazas + (calc.tazas === 1 ? ' taza' : ' tazas') + ' de ' + ML_POR_TAZA + ' ml';
-    $('#ratio-txt').textContent = '1:' + String(calc.ratio).replace('.', ',') + (calc.ratio === m.ratio ? ' (la del método)' : '');
-    lleno($('#tazas')); lleno($('#ratio'));
-    const nivel = 34 + (1 - calc.tazas / 8) * 60; const n = $('#nivel-cafe'); n.setAttribute('y', nivel); n.setAttribute('height', 120 - nivel);
-    const color = calc.ratio <= 11 ? '#2F1D14' : calc.ratio <= 14 ? '#4A2F22' : calc.ratio <= 16 ? '#5A3A2A' : '#7A5240'; n.setAttribute('fill', color);
+    const grandes = r.cafe / CUCHARA.grande, chicas = r.cafe / CUCHARA.pequena;
+    const plural = (n, a, b) => (Math.round(n * 2) / 2 <= 1 ? a : b);
+    if (calc.medida === 'gramos') {
+      salta($('#r-cafe'), r.cafe + ' g'); $('#r-cafe-u').textContent = 'de café';
+      $('#r-cucharadas').textContent = `≈ ${medio(grandes)} ${plural(grandes, 'cucharada grande', 'cucharadas grandes')} o ${medio(chicas)} ${plural(chicas, 'cucharadita', 'cucharaditas')}`;
+    } else {
+      const n = calc.medida === 'grande' ? grandes : chicas;
+      salta($('#r-cafe'), medio(n));
+      $('#r-cafe-u').textContent = (calc.medida === 'grande' ? plural(n, 'cucharada grande', 'cucharadas grandes') : plural(n, 'cucharadita', 'cucharaditas')) + ' colmadas';
+      $('#r-cucharadas').textContent = `= ${r.cafe} g de café`;
+    }
+    salta($('#r-agua'), r.aguaTxt); $('#r-agua-u').textContent = r.aguaU; $('#r-temp').textContent = m.casa.temp;
+    $('#r-nota').textContent = r.nota + (calc.medida !== 'gramos' ? ` Una cucharada grande colmada pesa unos ${CUCHARA.grande} g y una cucharadita colmada unos ${CUCHARA.pequena} g.` : '');
+    $('#r-nota').hidden = !$('#r-nota').textContent.trim();
     const pasos = $('#r-pasos'); pasos.innerHTML = '';
-    pasos.append(el('li', { class: 'dato' }, `Molienda <b>${esc(m.molienda)}</b> · Tiempo <b>${esc(m.tiempo)}</b>`));
-    m.pasos.forEach(t => pasos.append(el('li', {}, esc(t))));
+    pasos.append(el('li', { class: 'dato' }, `Molienda <b>${esc(m.casa.molienda)}</b> · Tiempo <b>${esc(m.casa.tiempo)}</b>`));
+    m.casa.pasos.forEach(t => pasos.append(el('li', {}, esc(t))));
+    // controles según el método
+    const filaT = $('#tazas').parentElement;
+    const especial = m.taza === 'greca' || m.taza === 'espresso';
+    $('#tazas').hidden = especial; $('label[for="tazas"]').hidden = false;
+    if (m.taza === 'greca') {
+      $('label[for="tazas"]').innerHTML = '¿De qué tamaño es tu greca?';
+      botonesOpcion($('#tamanos'), GRECAS.map(g => ({ v: g.tazas, html: `${g.tazas} ${g.tazas === 1 ? 'taza' : 'tazas'}` })), calc.greca, v => { calc.greca = +v; pintarCalculadora(); });
+    } else if (m.taza === 'espresso') {
+      $('label[for="tazas"]').innerHTML = '¿Sencillo o doble?';
+      botonesOpcion($('#tamanos'), [{ v: 'sencillo', html: 'Sencillo' }, { v: 'doble', html: 'Doble' }], calc.shot, v => { calc.shot = v; pintarCalculadora(); });
+    } else {
+      const lista = (m.taza === 'jarra' ? [{ id: 'jarra', nombre: 'Rayitas de la jarra', ml: ML_TAZA_JARRA }] : []).concat(TAZAS);
+      const t = lista.find(x => x.id === calc.tamano) || lista[0];
+      const palabra = m.id === 'frio' ? (calc.tazas === 1 ? 'vaso' : 'vasos') : t.id === 'jarra' ? (calc.tazas === 1 ? 'rayita' : 'rayitas') : (calc.tazas === 1 ? t.nombre.toLowerCase() : t.nombre.toLowerCase().replace('mug grande', 'mugs grandes').replace(/^(pocillo|taza)$/, '$1s'));
+      $('label[for="tazas"]').innerHTML = `¿Cuántas? <span>${calc.tazas} ${esc(palabra)} de ${t.ml} ml</span>`;
+      botonesOpcion($('#tamanos'), lista.map(x => ({ v: x.id, html: `${esc(x.nombre)} <small>${x.ml} ml</small>` })), t.id, v => { calc.tamano = v; pintarCalculadora(); });
+    }
+    filaT.hidden = false;
+    $('#fila-intensidad').hidden = especial;
+    lleno($('#tazas'));
+  }
+
+  function pintarPro(m) {
+    const esp = m.id === 'espresso';
+    const dosis = redondo(calc.pAgua / calc.pRatio, 1);
+    const enfocado = document.activeElement;
+    if (enfocado !== $('#p-agua')) $('#p-agua').value = redondo(calc.pAgua, 1);
+    if (enfocado !== $('#p-ratio')) $('#p-ratio').value = redondo(calc.pRatio, 2);
+    if (enfocado !== $('#p-dosis')) $('#p-dosis').value = dosis;
+    $('#p-agua').closest('label').firstElementChild.textContent = esp ? 'Salida en taza' : 'Agua total';
+    const rr = $('#p-ratio-r'); rr.min = esp ? 1 : 6; rr.max = esp ? 3.5 : 18; rr.step = esp ? .05 : .1; rr.value = calc.pRatio; lleno(rr);
+    $('#r-cafe').textContent = coma(dosis) + ' g'; $('#r-cafe-u').textContent = 'de café (dosis)';
+    $('#r-cucharadas').textContent = `≈ ${medio(dosis / CUCHARA.grande)} cdas. grandes`;
+    $('#r-agua').textContent = coma(redondo(calc.pAgua, 1)) + ' g'; $('#r-agua-u').textContent = esp ? 'en la taza' : 'de agua';
+    $('#r-temp').textContent = m.pro.temp;
+    const enTaza = esp ? null : m.id === 'frio' ? Math.round(calc.pAgua - dosis * 2) : Math.round(calc.pAgua - dosis * (m.id === 'prensa' || m.id === 'aeropress' ? 1.6 : 2));
+    const filas = [['Molienda', m.pro.micras], ['Tiempo', m.pro.tiempo], ['Ratio', '1:' + coma(redondo(calc.pRatio, 2))]];
+    if (enTaza != null) filas.push([m.id === 'frio' ? 'Concentrado' : 'En la taza', `≈ ${enTaza} g`]);
+    if (m.id === 'frio') filas.push(['Para servir', `≈ ${enTaza * 2} g rebajado 1:1`]);
+    if (esp) filas.push(['Flujo ideal', `${coma(redondo(calc.pAgua / 30, 1))} a ${coma(redondo(calc.pAgua / 25, 1))} g/s`]);
+    $('#r-ficha').innerHTML = filas.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+    $('#r-ficha').hidden = false;
+    const v = $('#r-vertidos');
+    if (m.pro.vertidos) {
+      const plan = m.pro.vertidos === 'v60'
+        ? [['0:00', Math.round(dosis * 2.5 / 5) * 5, 'Pre-infusión: moja todo y remueve'], ['0:45', Math.round(calc.pAgua * .6), 'Vierte en espiral, del centro hacia afuera'], ['1:15', Math.round(calc.pAgua), 'Vierte suave por el centro'], ['2:45–3:15', null, 'Termina de bajar']]
+        : [['0:00', Math.round(dosis * 3 / 5) * 5, 'Pre-infusión 45 s'], ['0:45', Math.round(calc.pAgua * .5), 'Primer vertido'], ['1:30', Math.round(calc.pAgua * .75), 'Segundo vertido'], ['2:15', Math.round(calc.pAgua), 'Último vertido'], ['3:45–4:30', null, 'Termina de bajar']];
+      v.innerHTML = '<p class="etiqueta">Plan de vertidos</p>' + plan.map(([t, g, d]) => `<div><time>${t}</time><b>${g == null ? '' : 'hasta ' + g + ' g'}</b><span>${esc(d)}</span></div>`).join('');
+      v.hidden = false;
+    } else { v.hidden = true; v.innerHTML = ''; }
+    $('#r-nota').hidden = true;
+    const pasos = $('#r-pasos'); pasos.innerHTML = '';
+    m.pro.notas.forEach(t => pasos.append(el('li', {}, esc(t))));
+  }
+
+  function pintarCalculadora() {
+    const m = metodoActual(), pro = calc.modo === 'pro';
+    document.querySelectorAll('.solo-casa').forEach(n => { n.hidden = pro; });
+    document.querySelectorAll('.solo-pro').forEach(n => { n.hidden = !pro; });
+    document.querySelectorAll('.modo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === calc.modo)));
+    $('#calc-nombre').textContent = m.nombre; $('#calc-frase').textContent = m.frase;
+    $('#calc-ilus').alt = m.nombre;
+    if (pro) pintarPro(m); else pintarCasa(m);
+    ['#intensidad', '#medida'].forEach(s => document.querySelectorAll(s + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (s === '#intensidad' ? calc.intensidad : calc.medida)))));
+    $('#r-calibrar').hidden = m.id !== 'espresso';
     document.querySelectorAll('#metodos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === calc.metodo)));
   }
+
   function armarCalculadora() {
-    METODOS.forEach(m => $('#metodos').append(el('button', { type: 'button', 'data-id': m.id, on: { click: () => { calc.metodo = m.id; calc.ratio = m.ratio; $('#ratio').value = m.ratio; pintarCalculadora(); } } }, `<img src="${esc(m.foto)}" alt="" loading="lazy"><span>${esc(m.nombre)}</span>`)));
+    METODOS.forEach(m => $('#metodos').append(el('button', { type: 'button', 'data-id': m.id, on: { click: () => elegirMetodo(m.id) } }, `<img src="${esc(m.ilus)}" alt="" loading="lazy"><span>${esc(m.corto)}</span>`)));
+    document.querySelectorAll('.modo button').forEach(b => b.addEventListener('click', () => { calc.modo = b.dataset.modo; try { localStorage.setItem(CLAVE_MODO, calc.modo); } catch (e) {} pintarCalculadora(); pintarCalibrador(); }));
     $('#tazas').addEventListener('input', e => { calc.tazas = +e.target.value; pintarCalculadora(); });
-    $('#ratio').addEventListener('input', e => { calc.ratio = +e.target.value; pintarCalculadora(); });
+    document.querySelectorAll('#intensidad button').forEach(b => b.addEventListener('click', () => { calc.intensidad = b.dataset.v; pintarCalculadora(); }));
+    document.querySelectorAll('#medida button').forEach(b => b.addEventListener('click', () => { calc.medida = b.dataset.v; pintarCalculadora(); }));
+    const num = s => { const v = parseFloat(String($(s).value).replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+    $('#p-agua').addEventListener('input', () => { const v = num('#p-agua'); if (v) { calc.pAgua = v; pintarCalculadora(); } });
+    $('#p-ratio').addEventListener('input', () => { const v = num('#p-ratio'); if (v) { calc.pRatio = v; pintarCalculadora(); } });
+    $('#p-dosis').addEventListener('input', () => { const v = num('#p-dosis'); if (v) { calc.pAgua = v * calc.pRatio; pintarCalculadora(); } });
+    $('#p-ratio-r').addEventListener('input', e => { calc.pRatio = +e.target.value; pintarCalculadora(); });
     $('#r-comprar').addEventListener('click', () => { location.hash = '#cafe'; });
-    // ola animada en la taza
-    let fase = 0; const ola = $('#ola');
-    const mover = () => { const y = +$('#nivel-cafe').getAttribute('y'); let d = `M0 ${y + 4}`; for (let x = 0; x <= 120; x += 6) d += ` L${x} ${(y + Math.sin(x / 12 + fase) * 2.2).toFixed(1)}`; d += ' L120 120 L0 120Z'; ola.setAttribute('d', d); fase += .08; requestAnimationFrame(mover); };
-    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(mover);
-    pintarCalculadora();
+    $('#r-calibrar').addEventListener('click', e => { e.preventDefault(); $('#calibrador').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    elegirMetodo('goteo');
+    armarCalibrador();
+  }
+
+  /* ---------- Calibrador de espresso ---------- */
+  const cal = { sabor: 'nose' };
+  function armarCalibrador() {
+    document.querySelectorAll('#c-sabor button').forEach(b => b.addEventListener('click', () => { cal.sabor = b.dataset.v; pintarCalibrador(); }));
+    ['#c-dosis', '#c-salida', '#c-tiempo', '#c-chorros'].forEach(s => $(s).addEventListener('input', pintarCalibrador));
+    pintarCalibrador();
+  }
+  function medidor(titulo, valor, min, max, a, b, txt, extremos) {
+    const pos = v => Math.max(0, Math.min(100, (v - min) / (max - min) * 100));
+    return `<div class="medidor"><div class="m-cabeza"><span>${titulo}</span><b>${txt}</b></div>
+      <div class="m-barra"><i style="left:${pos(a)}%;width:${pos(b) - pos(a)}%"></i><em style="left:${pos(valor)}%"></em></div>
+      <div class="extremos"><span>${extremos[0]}</span><span>${extremos[1]}</span><span>${extremos[2]}</span></div></div>`;
+  }
+  function pintarCalibrador() {
+    const pro = calc.modo === 'pro';
+    const leer = s => { const v = parseFloat(String($(s).value).replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+    const d = leer('#c-dosis'), s = leer('#c-salida'), t = leer('#c-tiempo'), chorros = $('#c-chorros').checked;
+    document.querySelectorAll('#c-sabor button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cal.sabor)));
+    const caja = $('#c-resultado');
+    if (!d || !s || !t) { $('#c-medidores').innerHTML = ''; caja.innerHTML = '<p>Escribe los tres números para ver qué ajustar.</p>'; return; }
+    const r = s / d, flujo = s / t;
+    const T0 = 25, T1 = 32, R0 = 1.8, R1 = 2.5;
+    $('#c-medidores').innerHTML =
+      medidor('Tiempo', t, 10, 50, T0, T1, `${Math.round(t)} s`, ['Muy rápido', 'Ideal 25–32 s', 'Muy lento']) +
+      medidor(pro ? 'Ratio' : 'Cuánto salió', r, 1, 3.5, R0, R1, pro ? `1:${coma(redondo(r, 2))} · ${coma(redondo(flujo, 1))} g/s` : `${coma(redondo(r, 1))} veces el café`, pro ? ['Ristretto', 'Normale 1:1,8–1:2,5', 'Lungo'] : ['Muy poquito', 'Bien', 'Demasiado']);
+    const rapido = t < T0, lento = t > T1, corto = r < R0, largo = r > R1, ok = !rapido && !lento && !corto && !largo;
+    let dir;
+    if (cal.sabor === 'agrio') dir = -1; else if (cal.sabor === 'amargo') dir = 1; else if (cal.sabor === 'aguado') dir = 'aguado'; else if (cal.sabor === 'bien') dir = 0;
+    else dir = rapido ? -1 : lento ? 1 : corto ? -1 : largo ? 1 : 0;
+    const acc = []; let titulo, sub, nuevaD = d, nuevaS = s;
+    const g = v => coma(redondo(v, 1)) + ' g';
+    if (chorros) acc.push(['Primero arregla la pastilla', pro ? 'Hay canalización: distribuye (WDT), nivela y apisona recto. Revisa que la canasta esté seca y que la dosis llene bien la canasta.' : 'Rompe los grumos del café con un palillo, empareja y aprieta recto, con la misma fuerza. Seca bien el portafiltro antes de echar el café.']);
+    if (dir === -1) {
+      titulo = pro ? 'Subextraído' : 'Le falta: no sacó todo el sabor'; sub = pro ? 'Falta extracción: busca más contacto o más agua.' : 'El agua pasó muy rápido o salió muy poquito.';
+      if (rapido) acc.push(['Muele más fino', pro ? `Cierra 1 o 2 pasos el molino. Objetivo: ${T0 + 2} a 30 s con la misma salida.` : 'Mueve el molino 1 o 2 puntos hacia lo fino. Así el agua pasa más despacio.']);
+      else if (corto) { nuevaS = d * Math.max(R0, r + .3); acc.push(['Deja salir más café', pro ? `Alarga la salida a ${g(nuevaS)} (1:${coma(redondo(nuevaS / d, 1))}).` : `Para la máquina cuando en la taza haya ${g(nuevaS)}.`]); }
+      else { nuevaS = Math.min(d * R1, s + 3); acc.push(['Muele un poco más fino', pro ? `O alarga a ${g(nuevaS)}. Cambia una sola cosa.` : 'Un punto más fino en el molino.']); }
+      if (pro) acc.push(['Si sigue agrio', 'Sube la temperatura 1 a 2 °C o prueba un tueste más oscuro para espresso.']);
+    } else if (dir === 1) {
+      titulo = pro ? 'Sobreextraído' : 'Se pasó: sacó sabores feos'; sub = pro ? 'Sobra extracción: menos contacto o menos agua.' : 'El agua tardó mucho o salió demasiado.';
+      if (lento) acc.push(['Muele más grueso', pro ? `Abre 1 o 2 pasos. Objetivo: 27 a ${T1 - 2} s.` : 'Mueve el molino 1 o 2 puntos hacia lo grueso. Así el agua pasa más rápido.']);
+      else if (largo) { nuevaS = d * Math.min(R1, r - .3); acc.push(['Corta antes', pro ? `Para en ${g(nuevaS)} (1:${coma(redondo(nuevaS / d, 1))}).` : `Para la máquina cuando en la taza haya ${g(nuevaS)}.`]); }
+      else { nuevaS = Math.max(d * R0, s - 3); acc.push(['Muele un poco más grueso', pro ? `O corta en ${g(nuevaS)}. Cambia una sola cosa.` : 'Un punto más grueso en el molino.']); }
+      if (pro) acc.push(['Si sigue amargo', 'Baja la temperatura 1 a 2 °C y revisa que la máquina y la canasta estén limpias.']);
+    } else if (dir === 'aguado') {
+      titulo = pro ? 'Falta concentración' : 'Le falta cuerpo'; sub = pro ? 'Poca fuerza en taza: sube dosis o baja el ratio.' : 'Necesita más café o menos agua.';
+      if (largo) { nuevaS = d * 2; acc.push(['Corta antes', `Para en ${g(nuevaS)}${pro ? ' (1:2)' : ''}.`]); }
+      else { nuevaD = d + 1; nuevaS = nuevaD * r; acc.push(['Echa 1 g más de café', pro ? `Dosis ${g(nuevaD)} → ${g(nuevaS)}, mismo ratio. Revisa que quepa en la canasta.` : `Pon ${g(nuevaD)} en el portafiltro y saca ${g(nuevaS)}.`]); }
+      if (rapido) acc.push(['Y muele más fino', 'Salió rápido: un punto más fino ayuda a darle cuerpo.']);
+    } else {
+      if (ok || cal.sabor === 'bien') { titulo = ok ? '¡Calibrado!' : 'Si te gusta, así queda'; sub = ok ? 'Tiempo y cantidad están en el rango.' : 'Los números están fuera del rango, pero manda tu gusto.'; }
+      else { titulo = 'Pruébalo'; sub = 'Los números están cerca.'; }
+      if (cal.sabor === 'nose') acc.push(['Ahora pruébalo', 'Si sabe agrio, muele más fino. Si sabe amargo, más grueso.']);
+      acc.push(['Anota la receta', `${g(d)} → ${g(s)} en ${Math.round(t)} s. Úsala de punto de partida con este café.`]);
+    }
+    const siguiente = (dir === 0) ? '' : `<p class="siguiente"><span>Siguiente intento</span><b>${g(nuevaD)} → ${g(nuevaS)} en 27 a 30 s</b></p>`;
+    caja.innerHTML = `<h3>${esc(titulo)}</h3><p class="sub">${esc(sub)}</p><ol>${acc.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>${siguiente}<p class="una-cosa">Cambia una sola cosa a la vez, haz otro espresso y vuelve a poner los datos.</p>`;
+    document.querySelectorAll('.calibrador .solo-casa').forEach(n => { n.hidden = pro; });
+    document.querySelectorAll('.calibrador .solo-pro').forEach(n => { n.hidden = !pro; });
   }
 
   /* ---------- Inicio ---------- */

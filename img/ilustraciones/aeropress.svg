@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+<defs>
+ <radialGradient id="sombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B261C" stop-opacity=".38"/><stop offset="1" stop-color="#3B261C" stop-opacity="0"/></radialGradient>
+ <linearGradient id="plastico" x1="0" x2="1"><stop offset="0" stop-color="#2b2a2a" stop-opacity=".92"/><stop offset=".3" stop-color="#6b6766" stop-opacity=".75"/><stop offset=".5" stop-color="#8b8584" stop-opacity=".6"/><stop offset=".8" stop-color="#4a4646" stop-opacity=".8"/><stop offset="1" stop-color="#1c1b1b" stop-opacity=".95"/></linearGradient>
+ <linearGradient id="embolo" x1="0" x2="1"><stop offset="0" stop-color="#1b1a1a"/><stop offset=".35" stop-color="#4c4848"/><stop offset=".6" stop-color="#2c2a2a"/><stop offset="1" stop-color="#0e0d0d"/></linearGradient>
+ <linearGradient id="taza" x1="0" x2="1"><stop offset="0" stop-color="#a99a8c"/><stop offset=".3" stop-color="#f6efe7"/><stop offset=".5" stop-color="#fffdfa"/><stop offset="1" stop-color="#c7b9ab"/></linearGradient>
+ <linearGradient id="cafe" x1="0" x2="1"><stop offset="0" stop-color="#1c0b04"/><stop offset=".45" stop-color="#5a3015"/><stop offset="1" stop-color="#1a0904"/></linearGradient>
+</defs>
+<ellipse cx="160" cy="372" rx="110" ry="15" fill="url(#sombra)"/>
+<!-- taza -->
+<path d="M86 270 h148 l-10 82 q-2 12 -14 12 h-100 q-12 0 -14 -12z" fill="url(#taza)"/>
+<path d="M232 286 q34 0 32 28 q-2 26 -38 28" fill="none" stroke="url(#taza)" stroke-width="12"/>
+<path d="M232 286 q34 0 32 28 q-2 26 -38 28" fill="none" stroke="#9c8c7e" stroke-opacity=".45" stroke-width="1.5"/>
+<ellipse cx="160" cy="270" rx="74" ry="9" fill="#e9dfd4"/>
+<!-- tapa del filtro -->
+<path d="M100 262 h120 v8 h-120z" fill="url(#embolo)"/>
+<path d="M96 270 h128 l-4 6 h-120z" fill="#121111"/>
+<!-- cámara -->
+<rect x="108" y="126" width="104" height="138" rx="4" fill="url(#plastico)"/>
+<!-- café dentro -->
+<rect x="112" y="200" width="96" height="60" rx="2" fill="url(#cafe)" opacity=".95"/>
+<rect x="112" y="196" width="96" height="6" fill="#a46c3e" opacity=".85"/>
+<!-- números -->
+<g fill="#fff" opacity=".8" font-family="Arial, sans-serif" font-size="11" font-weight="700"><text x="186" y="168">4</text><text x="186" y="196">3</text><text x="186" y="224">2</text><text x="186" y="252">1</text></g>
+<g stroke="#fff" stroke-opacity=".7" stroke-width="2"><path d="M168 164h14M168 192h14M168 220h14M168 248h14"/></g>
+<!-- aletas -->
+<path d="M96 126 h128 q8 0 8 6 v4 h-144 v-4 q0 -6 8 -6z" fill="url(#embolo)"/>
+<!-- émbolo -->
+<rect x="116" y="40" width="88" height="96" rx="4" fill="url(#embolo)"/>
+<rect x="110" y="34" width="100" height="12" rx="5" fill="url(#embolo)"/>
+<rect x="124" y="48" width="6" height="84" rx="3" fill="#fff" opacity=".12"/>
+<!-- reflejos -->
+<rect x="118" y="132" width="7" height="126" rx="3.5" fill="#fff" opacity=".28"/>
+<path d="M98 282 l8 66" stroke="#fff" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+<defs>
+ <radialGradient id="sombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B261C" stop-opacity=".4"/><stop offset="1" stop-color="#3B261C" stop-opacity="0"/></radialGradient>
+ <linearGradient id="acero" x1="0" x2="1"><stop offset="0" stop-color="#5e6368"/><stop offset=".15" stop-color="#c7ccd0"/><stop offset=".35" stop-color="#f7f8f9"/><stop offset=".6" stop-color="#a9afb3"/><stop offset=".85" stop-color="#dfe2e4"/><stop offset="1" stop-color="#5a5f63"/></linearGradient>
+ <linearGradient id="aceroV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset="1" stop-color="#8d9398"/></linearGradient>
+ <linearGradient id="negro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3d"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient>
+ <linearGradient id="madera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98444"/><stop offset=".5" stop-color="#8c4f20"/><stop offset="1" stop-color="#4d2810"/></linearGradient>
+ <linearGradient id="taza" x1="0" x2="1"><stop offset="0" stop-color="#a99a8c"/><stop offset=".3" stop-color="#f6efe7"/><stop offset=".5" stop-color="#fffdfa"/><stop offset="1" stop-color="#c7b9ab"/></linearGradient>
+ <radialGradient id="crema" cx=".45" cy=".45" r=".6"><stop offset="0" stop-color="#e0a96e"/><stop offset=".6" stop-color="#b06d36"/><stop offset="1" stop-color="#6e3a17"/></radialGradient>
+ <radialGradient id="manometro" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3dcd2"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="374" rx="132" ry="15" fill="url(#sombra)"/>
+<!-- cuerpo -->
+<rect x="54" y="70" width="212" height="286" rx="16" fill="url(#acero)"/>
+<rect x="54" y="70" width="212" height="286" rx="16" fill="none" stroke="#3a3d40" stroke-opacity=".3"/>
+<!-- bandeja de tazas arriba -->
+<rect x="48" y="58" width="224" height="16" rx="6" fill="url(#aceroV)"/>
+<g stroke="#6b7075" stroke-opacity=".5" stroke-width="1.5"><path d="M64 66h192"/></g>
+<!-- panel superior -->
+<rect x="70" y="88" width="180" height="62" rx="10" fill="url(#negro)"/>
+<circle cx="214" cy="119" r="22" fill="url(#acero)"/>
+<circle cx="214" cy="119" r="18" fill="url(#manometro)"/>
+<g stroke="#3B261C" stroke-width="1.4"><path d="M201 125l3-2M206 108l2 3M214 104v3M222 108l-2 3M227 125l-3-2"/></g>
+<path d="M205 122 a12 12 0 0 1 18 -12" fill="none" stroke="#B5462B" stroke-width="2.5"/>
+<path d="M214 119 l8 -9" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>
+<circle cx="214" cy="119" r="2.5" fill="#1b1b1b"/>
+<circle cx="100" cy="119" r="9" fill="#2b2b2e" stroke="#777" stroke-width="1.5"/><circle cx="100" cy="119" r="3" fill="#ff8a55"/>
+<circle cx="134" cy="119" r="9" fill="#2b2b2e" stroke="#777" stroke-width="1.5"/>
+<!-- grupo -->
+<path d="M120 160 h80 v18 q0 10 -10 10 h-60 q-10 0 -10 -10z" fill="url(#aceroV)"/>
+<!-- portafiltro -->
+<path d="M114 188 h92 v10 q0 18 -18 18 h-56 q-18 0 -18 -18z" fill="url(#acero)"/>
+<path d="M114 194 l-60 -4 q-14 -1 -14 10 q0 10 14 10 l60 -4z" fill="url(#madera)"/>
+<path d="M150 216 h20 l-3 10 h-14z" fill="#8d9398"/>
+<!-- chorro -->
+<path d="M156 226 q-1 30 2 56 M164 226 q1 30 -2 56" stroke="#5a2e12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<!-- abertura y bandeja de goteo -->
+<rect x="76" y="210" width="168" height="108" rx="10" fill="#1b1b1d" opacity=".9"/>
+<rect x="66" y="318" width="188" height="22" rx="6" fill="url(#aceroV)"/>
+<g stroke="#5a5f63" stroke-opacity=".6" stroke-width="2"><path d="M80 329h160"/></g>
+<!-- taza de espresso -->
+<path d="M128 284 h64 l-6 28 q-2 8 -10 8 h-32 q-8 0 -10 -8z" fill="url(#taza)"/>
+<path d="M190 290 q16 0 15 12 q-1 10 -18 10" fill="none" stroke="url(#taza)" stroke-width="6"/>
+<ellipse cx="160" cy="284" rx="32" ry="5" fill="url(#crema)"/>
+<ellipse cx="160" cy="318" rx="44" ry="5" fill="url(#taza)"/>
+<!-- vapor -->
+<path d="M242 196 q14 4 12 40" fill="none" stroke="url(#acero)" stroke-width="7" stroke-linecap="round"/>
+<!-- brillo -->
+<rect x="84" y="74" width="8" height="276" rx="4" fill="#fff" opacity=".35"/>
+</svg>

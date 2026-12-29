@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+<defs>
+ <radialGradient id="sombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B261C" stop-opacity=".4"/><stop offset="1" stop-color="#3B261C" stop-opacity="0"/></radialGradient>
+ <linearGradient id="alu" x1="0" x2="1">
+  <stop offset="0" stop-color="#5d6166"/><stop offset=".125" stop-color="#5d6166"/>
+  <stop offset=".125" stop-color="#9ba0a5"/><stop offset=".25" stop-color="#b9bec2"/>
+  <stop offset=".25" stop-color="#e8ebed"/><stop offset=".42" stop-color="#ffffff"/>
+  <stop offset=".42" stop-color="#cfd3d6"/><stop offset=".6" stop-color="#b3b8bc"/>
+  <stop offset=".6" stop-color="#8f9499"/><stop offset=".78" stop-color="#a4a9ad"/>
+  <stop offset=".78" stop-color="#6e7277"/><stop offset="1" stop-color="#4c5055"/>
+ </linearGradient>
+ <linearGradient id="baquelita" x1="0" x2="1"><stop offset="0" stop-color="#0f0f10"/><stop offset=".4" stop-color="#3a3a3d"/><stop offset=".6" stop-color="#1d1d1f"/><stop offset="1" stop-color="#050505"/></linearGradient>
+ <linearGradient id="cintura" x1="0" x2="1"><stop offset="0" stop-color="#4a4e52"/><stop offset=".4" stop-color="#c9cdd0"/><stop offset="1" stop-color="#3f4347"/></linearGradient>
+</defs>
+<ellipse cx="156" cy="372" rx="112" ry="15" fill="url(#sombra)"/>
+<!-- vapor -->
+<g fill="none" stroke="#b08a70" stroke-width="3" stroke-linecap="round" opacity=".5"><path d="M72 64 q-10 -12 0 -24 q10 -12 0 -26"/><path d="M90 56 q-8 -10 0 -20"/></g>
+<!-- parte de abajo (caldera) -->
+<path d="M96 222 h120 l20 132 q0 6 -6 6 h-148 q-6 0 -6 -6z" fill="url(#alu)"/>
+<path d="M96 222 h120 l20 132 q0 6 -6 6 h-148 q-6 0 -6 -6z" fill="none" stroke="#3a3d40" stroke-opacity=".35"/>
+<!-- válvula -->
+<circle cx="190" cy="262" r="7" fill="#d9dcde" stroke="#6b6f73" stroke-width="2"/><circle cx="190" cy="262" r="2.5" fill="#6b6f73"/>
+<!-- cintura -->
+<path d="M94 206 h124 v18 h-124z" fill="url(#cintura)"/>
+<path d="M94 214 h124" stroke="#2f3235" stroke-opacity=".5" stroke-width="1.5"/>
+<!-- parte de arriba (jarra) -->
+<path d="M100 206 l-20 -128 h152 l-20 128z" fill="url(#alu)"/>
+<path d="M100 206 l-20 -128 h152 l-20 128z" fill="none" stroke="#3a3d40" stroke-opacity=".35"/>
+<!-- pico -->
+<path d="M80 78 l-22 -14 q-4 6 2 12 l22 14z" fill="url(#cintura)"/>
+<!-- tapa -->
+<path d="M76 70 q80 -26 160 0 v10 h-160z" fill="url(#alu)"/>
+<path d="M76 80 h160" stroke="#3a3d40" stroke-opacity=".45" stroke-width="1.5"/>
+<!-- perilla -->
+<path d="M146 50 h20 v-10 a10 6 0 0 0 -20 0z" fill="url(#baquelita)"/>
+<!-- asa -->
+<path d="M232 90 h18 q22 0 20 24 l-10 70 q-3 16 -18 16 h-12 v-20 h6 q6 0 7 -6 l8 -56 q1 -8 -6 -8 h-13z" fill="url(#baquelita)"/>
+<path d="M254 98 q10 2 9 14 l-8 60" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/>
+<!-- reflejos -->
+<path d="M128 86 l12 112" stroke="#fff" stroke-width="5" stroke-opacity=".55" stroke-linecap="round"/>
+<path d="M134 232 l10 118" stroke="#fff" stroke-width="5" stroke-opacity=".5" stroke-linecap="round"/>
+</svg>

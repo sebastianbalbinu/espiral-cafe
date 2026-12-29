@@ -666,3 +666,84 @@ html, body { overflow-x: clip; max-width: 100%; }
 .combo-caja .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .combo-caja .precio { color: #FCF5EE; background: none !important; font-size: 28px; }
 .combo-caja .boton.principal { background: #F9DCC4; color: #3B261C; }
+
+/* ---------- Calculadora 2: En casa / Barista, ilustraciones y calibrador ---------- */
+.modo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin: 6px 0 14px; background: var(--moca-suave); border-radius: 20px; }
+.modo button { border: 0; background: none; border-radius: 16px; padding: 10px 8px; cursor: pointer; text-align: center; transition: background .25s, box-shadow .25s; }
+.modo button b { display: block; font-size: 16px; }
+.modo button span { display: block; font-size: 12px; color: var(--texto-2); }
+.modo button[aria-pressed="true"] { background: var(--papel); box-shadow: 0 3px 10px rgba(59,38,28,.14); }
+.metodos button img { object-fit: contain; background: radial-gradient(circle at 50% 40%, #FFF8F0, #F1DCC8); padding: 3px; box-shadow: none; }
+.metodos button[aria-pressed="true"] img { background: radial-gradient(circle at 50% 40%, #FFF8F0, #E9C9AE); }
+.calc-ilus { text-align: center; margin: 4px -18px 6px; padding: 10px 18px 6px; background: radial-gradient(ellipse 60% 55% at 50% 42%, #FFF6EC 0, #F7E4D2 60%, transparent 72%); }
+.calc-ilus img { width: 190px; height: auto; aspect-ratio: 320 / 400; margin: 0 auto; filter: drop-shadow(0 10px 14px rgba(59,38,28,.16)); }
+.calc-ilus img.entra { animation: ilusEntra .5s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes ilusEntra { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+.calc-ilus h3 { margin: 2px 0 0; font-size: 24px; }
+.calc-ilus p { margin: 2px 0 0; color: var(--texto-2); font-size: 15px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.opciones button { flex: 1 1 auto; min-height: 42px; padding: 6px 12px; border-radius: 14px; border: 1.5px solid var(--moca-suave); background: var(--papel); font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.opciones button small { display: block; font-weight: 500; font-size: 11px; color: var(--texto-2); }
+.opciones button[aria-pressed="true"] { background: var(--cafe); color: var(--crema); border-color: var(--cafe); }
+.opciones button[aria-pressed="true"] small, .opciones button[aria-pressed="true"] span { color: var(--crema); opacity: .85; }
+.resultado small { font-size: 13px; }
+.nota-medida { margin: -2px 2px 12px; font-size: 13px; line-height: 1.4; color: var(--texto-2); background: #FFF8F0; border-left: 3px solid var(--moca); padding: 8px 10px; border-radius: 0 10px 10px 0; }
+.pro-entradas, .cal-entradas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.pro-entradas label, .cal-entradas label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.numero { display: flex; align-items: baseline; gap: 2px; background: var(--crema-claro); border: 1.5px solid var(--moca-suave); border-radius: 14px; padding: 6px 10px; }
+.numero:focus-within { border-color: var(--cafe); }
+.numero input { width: 100%; min-width: 0; border: 0; background: none; outline: none; font-family: "Anton", Impact, sans-serif; font-size: 24px; color: var(--cafe); padding: 0; -moz-appearance: textfield; }
+.numero input::-webkit-outer-spin-button, .numero input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.numero i { font-style: normal; font-weight: 700; color: var(--moca); }
+.ficha-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--moca-suave); border-radius: 16px; overflow: hidden; margin: 0 0 12px; }
+.ficha-pro div { background: var(--papel); padding: 9px 12px; }
+.ficha-pro span { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); }
+.ficha-pro b { font-size: 15px; }
+.vertidos { margin: 0 0 12px; }
+.vertidos div { display: grid; grid-template-columns: 74px 86px 1fr; gap: 6px; align-items: baseline; padding: 8px 0; border-top: .5px solid var(--linea); font-size: 14px; }
+.vertidos time { font-family: "Anton", Impact, sans-serif; font-size: 17px; color: var(--cafe); }
+.vertidos span { color: var(--texto-2); }
+.ir-calibrar { width: 100%; margin-bottom: 10px; }
+.foto-objeto.ilus { background: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+.objeto .pieza .foto-objeto.ilus img { object-fit: contain; filter: drop-shadow(0 6px 8px rgba(59,38,28,.22)); }
+
+.calibrador { background: var(--cafe); color: #FBEBDD; border-radius: 28px; box-shadow: var(--sombra); padding: 18px; margin: 18px 0 8px; scroll-margin-top: 70px; }
+.cal-cabeza { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.cal-cabeza img { width: 92px; flex: 0 0 92px; height: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+.cal-cabeza .sobre { margin: 0; font-family: "Playfair", Georgia, serif; font-style: italic; color: var(--crema); opacity: .8; }
+.cal-cabeza h2 { margin: 0 0 4px; font-size: 25px; line-height: 1.1; color: #FFF3E6; }
+.cal-cabeza p { margin: 0; font-size: 14px; color: #E9D3C2; }
+.calibrador .etiqueta { color: #E9D3C2; }
+.calibrador .cal-entradas label { color: #E9D3C2; }
+.calibrador .numero { background: rgba(255,255,255,.08); border-color: rgba(249,220,196,.25); }
+.calibrador .numero input { color: #FFF3E6; }
+.calibrador .numero i { color: var(--crema); opacity: .7; }
+.calibrador .ayuda { font-size: 13px; color: #D9BFAB; margin: -4px 2px 14px; }
+.sabores button { flex: 1 1 40%; text-align: left; background: rgba(255,255,255,.06); color: #FBEBDD; border-color: rgba(249,220,196,.22); padding: 8px 12px; }
+.sabores button b { display: block; font-size: 15px; }
+.sabores button span { display: block; font-size: 11.5px; font-weight: 500; opacity: .75; }
+.sabores button[aria-pressed="true"] { background: var(--crema); color: var(--cafe); border-color: var(--crema); }
+.sabores button[aria-pressed="true"] span { color: var(--cafe); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 2px 6px; font-size: 14px; color: #E9D3C2; }
+.check input { width: 20px; height: 20px; accent-color: #F9DCC4; flex: 0 0 20px; margin-top: 1px; }
+.medidores { display: grid; gap: 12px; margin: 14px 0; }
+.medidor .m-cabeza { display: flex; justify-content: space-between; font-size: 13px; color: #E9D3C2; margin-bottom: 6px; }
+.medidor .m-cabeza b { color: #FFF3E6; }
+.m-barra { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #C46A3A, #E6B35C 40%, #E6B35C 60%, #8B3A2A); opacity: .95; }
+.m-barra i { position: absolute; top: -3px; bottom: -3px; border-radius: 6px; border: 2px solid #FFF3E6; background: rgba(255,243,230,.18); }
+.m-barra em { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #FFF; box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 0 0 6px var(--cafe); transition: left .4s cubic-bezier(.2,.9,.3,1.2); }
+.medidor .extremos { color: #D9BFAB; font-size: 11px; }
+.diagnostico { background: #FFF8F0; color: var(--texto); border-radius: 20px; padding: 14px 16px; }
+.diagnostico h3 { margin: 0; font-size: 22px; }
+.diagnostico .sub { margin: 2px 0 8px; color: var(--texto-2); font-size: 14px; }
+.diagnostico ol { margin: 0; padding: 0; list-style: none; counter-reset: c; }
+.diagnostico li { counter-increment: c; position: relative; padding: 9px 0 9px 36px; border-top: .5px solid var(--linea); }
+.diagnostico li::before { content: counter(c); position: absolute; left: 0; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--cafe); color: var(--crema); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.diagnostico li b { display: block; font-size: 15px; }
+.diagnostico li span { font-size: 14px; color: var(--texto-2); }
+.siguiente { margin: 10px 0 0; padding: 10px 12px; background: var(--crema); border-radius: 14px; }
+.siguiente span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); }
+.siguiente b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 22px; color: var(--cafe); }
+.una-cosa { margin: 10px 0 0; font-size: 12.5px; color: var(--texto-2); }
+#medida button, #intensidad button { flex: 1 1 0; padding: 6px 8px; }
+.cal-entradas label > span:first-child, .pro-entradas label > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

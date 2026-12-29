@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+<defs>
+ <radialGradient id="sombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B261C" stop-opacity=".38"/><stop offset="1" stop-color="#3B261C" stop-opacity="0"/></radialGradient>
+ <linearGradient id="madera" x1="0" x2="1"><stop offset="0" stop-color="#5a3014"/><stop offset=".25" stop-color="#a7642c"/><stop offset=".45" stop-color="#c98444"/><stop offset=".7" stop-color="#8c4f20"/><stop offset="1" stop-color="#4d2810"/></linearGradient>
+ <linearGradient id="cafe" x1="0" x2="1"><stop offset="0" stop-color="#1e0c05"/><stop offset=".4" stop-color="#5e3216"/><stop offset=".7" stop-color="#3e200e"/><stop offset="1" stop-color="#180903"/></linearGradient>
+ <linearGradient id="brillo" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="papel" x1="0" x2="1"><stop offset="0" stop-color="#e9e0d4"/><stop offset=".5" stop-color="#fffdf9"/><stop offset="1" stop-color="#ddd2c4"/></linearGradient>
+ <clipPath id="frasco"><path d="M100 40 h120 l-38 140 l58 120 q10 26 -14 50 h-132 q-24 -24 -14 -50 l58 -120z"/></clipPath>
+</defs>
+<ellipse cx="160" cy="372" rx="110" ry="15" fill="url(#sombra)"/>
+<!-- vidrio -->
+<path d="M100 40 h120 l-38 140 l58 120 q10 26 -14 50 h-132 q-24 -24 -14 -50 l58 -120z" fill="#f6ece2" opacity=".35"/>
+<g clip-path="url(#frasco)">
+ <path d="M60 262 q100 -10 200 0 v120 h-200z" fill="url(#cafe)"/>
+ <ellipse cx="160" cy="262" rx="70" ry="5" fill="#8a5228" opacity=".75"/>
+ <!-- filtro de papel doblado -->
+ <path d="M96 30 h128 l-58 150 h-12z" fill="url(#papel)"/>
+ <path d="M96 30 l64 150 l64 -150" fill="none" stroke="#c9bba9" stroke-width="1.5"/>
+ <path d="M116 30 q16 40 40 120" fill="none" stroke="#d8ccbc" stroke-width="1.2"/>
+ <path d="M128 108 q32 -6 64 0 l-26 64 h-12z" fill="#4a2812"/><ellipse cx="160" cy="108" rx="32" ry="4" fill="#7a4a28"/><path d="M140 110 q20 -3 40 0" stroke="#a57650" stroke-width="1.5" fill="none" opacity=".6"/>
+</g>
+<path d="M100 40 h120 l-38 140 l58 120 q10 26 -14 50 h-132 q-24 -24 -14 -50 l58 -120z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"/>
+<path d="M100 40 h120 l-38 140 l58 120 q10 26 -14 50 h-132 q-24 -24 -14 -50 l58 -120z" fill="none" stroke="#3B261C" stroke-opacity=".3"/>
+<path d="M112 50 l26 96" stroke="url(#brillo)" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+<path d="M126 204 l-44 96" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+<path d="M228 310 q4 16 -6 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"/>
+<!-- pico -->
+<path d="M100 40 l-8 -4 q-2 6 6 10z" fill="#fff" opacity=".8"/>
+<!-- collar de madera -->
+<path d="M128 150 l64 0 l14 26 l-12 30 h-68 l-12 -30z" fill="url(#madera)"/>
+<path d="M134 156 h52 M130 170 h60 M132 186 h56 M136 200 h48" stroke="#2e170a" stroke-opacity=".22" stroke-width="1.2"/>
+<path d="M150 150 l-6 56" stroke="#fff" stroke-opacity=".16" stroke-width="6"/>
+<!-- cordón de cuero -->
+<path d="M114 178 q46 12 92 0" fill="none" stroke="#6b3a1a" stroke-width="5" stroke-linecap="round"/>
+<path d="M114 178 q46 12 92 0" fill="none" stroke="#c98a52" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+<path d="M150 186 l-6 34 M160 186 l4 36" stroke="#6b3a1a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="155" cy="194" r="9" fill="url(#madera)"/>
+<circle cx="152" cy="191" r="3" fill="#fff" opacity=".3"/>
+</svg>

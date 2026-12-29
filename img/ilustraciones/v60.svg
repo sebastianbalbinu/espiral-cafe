@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+<defs>
+ <radialGradient id="sombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B261C" stop-opacity=".38"/><stop offset="1" stop-color="#3B261C" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ceramica" x1="0" x2="1"><stop offset="0" stop-color="#cfc6bd"/><stop offset=".25" stop-color="#fbf8f4"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".8" stop-color="#e4ddd5"/><stop offset="1" stop-color="#b8aea4"/></linearGradient>
+ <linearGradient id="interior" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfc4"/><stop offset="1" stop-color="#f4eee7"/></linearGradient>
+ <linearGradient id="cafe" x1="0" x2="1"><stop offset="0" stop-color="#2a1309"/><stop offset=".4" stop-color="#6b3a1a"/><stop offset=".65" stop-color="#4b2611"/><stop offset="1" stop-color="#220f06"/></linearGradient>
+ <linearGradient id="brillo" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="molido" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4122"/><stop offset="1" stop-color="#3d2010"/></linearGradient>
+</defs>
+<ellipse cx="160" cy="372" rx="118" ry="15" fill="url(#sombra)"/>
+<!-- jarra de vidrio -->
+<path d="M96 232 h128 q10 0 10 12 l-6 102 q-1 16 -18 16 h-100 q-17 0 -18 -16 l-6 -102 q0 -12 10 -12z" fill="#f6ece2" opacity=".35"/>
+<path d="M92 300 q68 8 136 0 l-2 46 q-1 16 -18 16 h-96 q-17 0 -18 -16z" fill="url(#cafe)"/>
+<ellipse cx="160" cy="300" rx="68" ry="5" fill="#8a5228" opacity=".8"/>
+<path d="M96 232 h128 q10 0 10 12 l-6 102 q-1 16 -18 16 h-100 q-17 0 -18 -16 l-6 -102 q0 -12 10 -12z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"/>
+<path d="M96 232 h128 q10 0 10 12 l-6 102 q-1 16 -18 16 h-100 q-17 0 -18 -16 l-6 -102 q0 -12 10 -12z" fill="none" stroke="#3B261C" stroke-opacity=".2"/>
+<rect x="104" y="246" width="10" height="104" rx="5" fill="url(#brillo)" opacity=".8"/>
+<rect x="208" y="246" width="6" height="100" rx="3" fill="url(#brillo)" opacity=".5"/>
+<!-- asa de la jarra -->
+<path d="M232 254 q30 4 28 40 q-2 30 -34 34" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="9" stroke-linecap="round"/>
+<path d="M232 254 q30 4 28 40 q-2 30 -34 34" fill="none" stroke="#3B261C" stroke-opacity=".18" stroke-width="1.5"/>
+<!-- marcas -->
+<g stroke="#fff" stroke-opacity=".8" stroke-width="2"><path d="M200 270h12M200 290h8M200 310h12M200 330h8"/></g>
+<!-- base del gotero -->
+<ellipse cx="160" cy="226" rx="78" ry="11" fill="#c5bbb1"/>
+<ellipse cx="160" cy="222" rx="78" ry="11" fill="url(#ceramica)"/>
+<!-- cono -->
+<path d="M70 82 q90 -18 180 0 l-58 134 q-32 8 -64 0z" fill="url(#ceramica)"/>
+<!-- costillas en espiral (relieve) -->
+<g fill="none" stroke="#bdb2a7" stroke-opacity=".55" stroke-width="2.2">
+ <path d="M92 92 q30 40 52 118"/><path d="M118 88 q22 50 36 126"/><path d="M146 86 q14 56 18 130"/><path d="M176 86 q-2 60 -6 130"/><path d="M204 88 q-16 54 -30 126"/><path d="M230 92 q-26 46 -48 120"/>
+</g>
+<path d="M78 92 q14 40 54 116" stroke="#fff" stroke-width="7" stroke-opacity=".7" fill="none" stroke-linecap="round"/>
+<!-- boca del cono -->
+<ellipse cx="160" cy="82" rx="90" ry="17" fill="url(#interior)"/>
+<ellipse cx="160" cy="82" rx="90" ry="17" fill="none" stroke="#fff" stroke-width="3"/>
+<!-- filtro de papel y café -->
+<path d="M84 82 q76 -14 152 0 q-10 8 -76 10 q-66 -2 -76 -10z" fill="#fffaf2"/>
+<ellipse cx="160" cy="84" rx="62" ry="10" fill="url(#molido)"/>
+<ellipse cx="150" cy="82" rx="24" ry="4" fill="#9a6a44" opacity=".6"/>
+<!-- asa del cono -->
+<path d="M246 96 q28 2 30 24 q2 24 -40 36" fill="none" stroke="url(#ceramica)" stroke-width="14" stroke-linecap="round"/>
+<path d="M246 96 q28 2 30 24 q2 24 -40 36" fill="none" stroke="#a99d92" stroke-opacity=".5" stroke-width="1.5"/>
+<!-- chorro -->
+<path d="M160 216 v14" stroke="#5a2f15" stroke-width="3" stroke-linecap="round"/>
+</svg>
