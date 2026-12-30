@@ -1,7 +1,7 @@
 /* Espiral Café: funciona sin internet y abre rápido cuando está instalada */
-const VERSION = 'espiral-v2-2026-12-29';
+const VERSION = 'espiral-v3-2026-12-30';
 const BASICO = [
-  './', 'index.html', 'manifest.webmanifest', 'css/estilos.css', 'js/datos.js', 'js/app.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/estilos.css', 'js/datos.js', 'js/semanal.js', 'js/app.js',
   'fonts/anton-latin-400-normal.woff2', 'fonts/playfair-display-latin-400-italic.woff2', 'fonts/playfair-display-latin-700-normal.woff2',
   'img/logo/espiral-cafe.png', 'img/logo/texto-cafe.png', 'img/logo/icono.png', 'img/topo.svg',
   'img/app/icono-192.png', 'img/app/icono-512.png',

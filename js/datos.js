@@ -136,7 +136,8 @@ const BLOG = [
     id: 'prensa-francesa',
     titulo: 'Cómo preparar café en prensa francesa',
     fecha: '2026-12-19',
-    tema: 'Preparación',
+    tema: 'Receta',
+    metodo: 'prensa',
     resumen: 'Cuatro minutos, agua caliente y café molido grueso. Así de fácil.',
     texto: [
       'La prensa francesa es el método más sencillo para un café con cuerpo y sabor. No necesitas filtros de papel ni máquinas.',

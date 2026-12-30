@@ -211,6 +211,7 @@
     `<div class="icono"><img src="img/logo/espiral-cafe.png" alt=""></div><div><small>${esc(b.tema)} · ${minutos(b)} min</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
 
   function mostrarEntrada(id) {
+    if (/^semana-\d+$/.test(id)) return mostrarEdicion(+id.split('-')[1]);
     const b = BLOG.find(x => x.id === id);
     if (!b) { location.hash = '#blog'; return; }
     const cafe = CAFES[0];
@@ -219,9 +220,129 @@
       ${b.foto ? `<img src="${esc(b.foto)}" alt="" class="nota-foto">` : ''}
       <p class="entradilla">${esc(b.resumen)}</p>
       ${b.texto.map(p => `<p>${esc(p)}</p>`).join('')}
+      ${b.metodo ? `<a class="boton claro abrir-calc" href="#recetas" data-metodo="${esc(b.metodo)}">Abrir esta receta en la calculadora</a>` : ''}
       <a class="compartir" href="${compartir}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
       <div class="cafe-historia"><img src="${esc(cafe.foto)}" alt=""><div><small>El café de esta historia</small><b>${esc(cafe.nombre)}</b><span>${esc(PERFIL.notas.join(' · '))}</span><a href="#cafe" class="boton principal peque">Pedirlo</a></div></div>`;
     document.title = b.titulo + ' · Espiral Café';
+  }
+
+
+  /* ---------- La Semana Cafetera ---------- */
+  const EDS = (typeof EDICIONES !== 'undefined' ? EDICIONES : []).slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '');
+  const faltan = f => Math.max(0, Math.ceil((new Date(f + 'T00:00:00') - new Date()) / 864e5));
+  const categoria = b => b.edicion ? 'Noticias' : ({ 'Receta': 'Recetas', 'Preparación': 'Recetas', 'Consejos': 'Consejos', 'Cultura del café': 'Cultura' }[b.tema] || 'Cultura');
+  const comoEntrada = e => ({ id: 'semana-' + e.numero, edicion: e, titulo: e.titulo, fecha: e.fecha, tema: 'La Semana Cafetera · Nº ' + e.numero, resumen: e.resumen, texto: e.secciones.flatMap(x => x.texto) });
+  const suscribirUrl = () => 'https://wa.me/' + TIENDA.whatsapp + '?text=' + encodeURIComponent('Hola, quiero recibir La Semana Cafetera de Espiral Café por WhatsApp.');
+  const SIMBOLO = { 'Precio': '◷', 'Colombia': '✺', 'Productores': '✿', 'Mundo': '◍', 'Competencias': '★', 'Para tu taza': '☕' };
+
+  function cajaPrecio(e, grande) {
+    const pr = e.precio; if (!pr) return '';
+    const ant = EDS[EDS.indexOf(e) + 1];
+    let cambio = '';
+    if (ant && ant.precio) { const d = pr.carga - ant.precio.carga; cambio = `<em class="${d >= 0 ? 'sube' : 'baja'}">${d >= 0 ? '▲' : '▼'} ${pesos(Math.abs(d))} vs. la semana pasada</em>`; }
+    const serie = EDS.slice(0, 12).filter(x => x.precio).reverse().map(x => x.precio.carga);
+    let linea = '';
+    if (grande && serie.length > 1) {
+      const mn = Math.min(...serie), mx = Math.max(...serie), w = 300, h = 60;
+      const pts = serie.map((v, i) => `${(i / (serie.length - 1) * w).toFixed(1)},${(h - (mx === mn ? h / 2 : (v - mn) / (mx - mn) * h)).toFixed(1)}`).join(' ');
+      linea = `<svg class="serie" viewBox="-4 -4 308 68" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`;
+    } else if (grande) linea = '<p class="serie-nota">Esta gráfica crece con cada edición: así verás cómo se mueve el precio semana a semana.</p>';
+    return `<div class="precio-semana${grande ? ' grande' : ''}">
+      <div><small>Carga en Colombia</small><b>${pesos(pr.carga)}</b><span>125 kg de pergamino seco</span>${cambio}</div>
+      <div><small>Bolsa de Nueva York</small><b>${pr.ny.toLocaleString('es-CO', { minimumFractionDigits: 2 })}</b><span>centavos de dólar por libra</span></div>
+      ${linea}
+      <p class="precio-fuente">Precio de referencia de la Federación, ${fechaCorta(pr.fecha)}.</p></div>`;
+  }
+
+  function periodicoInicio() {
+    const caja = $('#semana-inicio'); const e = EDS[0]; if (!caja || !e) return;
+    const cuenta = typeof CUENTA_REGRESIVA !== 'undefined' && faltan(CUENTA_REGRESIVA.fecha) > 0
+      ? `<div class="cuenta"><b>${faltan(CUENTA_REGRESIVA.fecha)}</b><span>días para el ${esc(CUENTA_REGRESIVA.nombre)}</span></div>` : '';
+    caja.innerHTML = `<div class="periodico">
+      <div class="cabecera"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2><span>Noticias del café · Espiral Café</span></div>
+      ${cajaPrecio(e, false)}
+      <ol class="titulares">${e.secciones.filter(x => x.fuentes && x.fuentes.length).slice(1, 4).map(x => `<li><a href="#blog/semana-${e.numero}" data-seccion="${esc(x.titulo)}"><small>${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</small><b>${esc(x.titulo)}</b></a></li>`).join('')}</ol>
+      ${cuenta}
+      <div class="acciones"><a class="boton principal" href="#blog/semana-${e.numero}">Leer la edición</a><button type="button" class="boton claro escuchar" data-ed="${e.numero}">▶ Escuchar</button></div>
+    </div>`;
+  }
+
+  /* Leer en voz alta con la voz del celular (gratis, sin internet) */
+  let hablando = null;
+  function escuchar(num, boton) {
+    const s = window.speechSynthesis; if (!s) { aviso('Tu celular no puede leer en voz alta'); return; }
+    if (hablando === num) { s.cancel(); hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); return; }
+    const e = EDS.find(x => x.numero === num); if (!e) return;
+    s.cancel();
+    const partes = ['La Semana Cafetera, número ' + e.numero + '.', e.titulo + '.', ...e.secciones.flatMap(x => [x.titulo + '.', ...x.texto])];
+    const voces = s.getVoices(); const voz = voces.find(v => /es-CO/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang));
+    partes.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-CO'; if (voz) u.voice = voz; u.rate = 1; if (i === partes.length - 1) u.onend = () => { hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); }; s.speak(u); });
+    hablando = num; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '❚❚ Pausar');
+  }
+
+  function mostrarEdicion(num) {
+    const e = EDS.find(x => x.numero === num);
+    if (!e) { location.hash = '#blog'; return; }
+    const url = location.href.split('#')[0] + '#blog/semana-' + e.numero;
+    const compartir = 'https://wa.me/?text=' + encodeURIComponent('La Semana Cafetera Nº ' + e.numero + ': ' + e.titulo + ' ' + url);
+    const otras = EDS.filter(x => x !== e).slice(0, 4);
+    $('#articulo').innerHTML = `<div class="cabecera grande"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2><span>Noticias del café, cada semana · Espiral Café</span></div>
+      <h1 class="titulo-edicion">${esc(e.titulo)}</h1>
+      <p class="meta">${minutos({ texto: e.secciones.flatMap(x => x.texto) })} min de lectura · <button type="button" class="enlace escuchar" data-ed="${e.numero}">▶ Escuchar</button></p>
+      <div class="en-breve"><small>En 30 segundos</small><ul>${e.enBreve.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      ${cajaPrecio(e, true)}
+      <nav class="indice">${e.secciones.map((x, i) => `<a href="#" data-ir="sec-${i}">${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</a>`).join('')}</nav>
+      ${e.secciones.map((x, i) => `<section class="seccion-ed" id="sec-${i}"><p class="sobre">${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</p><h2>${esc(x.titulo)}</h2>${x.texto.map(p => `<p>${esc(p)}</p>`).join('')}${x.fuentes && x.fuentes.length ? `<p class="fuentes">Fuente: ${x.fuentes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nombre)} ↗</a>`).join(' · ')}</p>` : ''}</section>`).join('')}
+      ${e.preguntas && e.preguntas.length ? `<div class="quiz" id="quiz"><p class="sobre">Juega</p><h2>¿Cuánto te quedó?</h2>${e.preguntas.map((q, i) => `<div class="pregunta" data-i="${i}"><b>${i + 1}. ${esc(q.p)}</b><div class="resp">${q.opciones.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="dato" hidden></p></div>`).join('')}<p class="puntaje" id="puntaje" hidden></p></div>` : ''}
+      <a class="suscribir" href="${suscribirUrl()}" target="_blank" rel="noopener"><b>Recíbelo cada semana</b><span>Te mandamos La Semana Cafetera por WhatsApp</span></a>
+      <a class="compartir" href="${compartir}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      ${otras.length ? `<h2 class="titulo-seccion">Ediciones anteriores</h2><div class="lista">${otras.map(x => entradaMini(comoEntrada(x)).outerHTML).join('')}</div>` : ''}
+      <div class="cafe-historia"><img src="${esc(CAFES[0].foto)}" alt=""><div><small>Para leer con un café</small><b>${esc(CAFES[0].nombre)}</b><span>${esc(PERFIL.notas.join(' · '))}</span><a href="#cafe" class="boton principal peque">Pedirlo</a></div></div>`;
+    document.title = 'La Semana Cafetera Nº ' + e.numero + ' · Espiral Café';
+    // Índice: saltar a la sección
+    $('#articulo').querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); document.getElementById(a.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    // Quiz
+    let buenas = 0, respondidas = 0;
+    $('#articulo').querySelectorAll('.pregunta').forEach(div => {
+      const q = e.preguntas[+div.dataset.i];
+      div.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (div.classList.contains('lista-r')) return;
+        div.classList.add('lista-r'); respondidas++;
+        const j = +b.dataset.j; if (j === q.bien) buenas++;
+        div.querySelectorAll('button').forEach(x => { if (+x.dataset.j === q.bien) x.classList.add('bien'); else if (x === b) x.classList.add('mal'); });
+        const d = div.querySelector('.dato'); d.textContent = (j === q.bien ? '¡Bien! ' : 'Casi. ') + q.dato; d.hidden = false;
+        if (respondidas === e.preguntas.length) { const p = $('#puntaje'); p.textContent = buenas === respondidas ? `${buenas} de ${respondidas}. Te ganaste un café ☕` : `${buenas} de ${respondidas}. La próxima semana hay revancha.`; p.hidden = false; }
+      }));
+    });
+  }
+
+  function armarBlog() {
+    const todas = EDS.map(comoEntrada).concat(BLOG).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const lista = $('#lista-blog'); lista.innerHTML = '';
+    const cats = ['Todo', 'Noticias', 'Recetas', 'Consejos', 'Cultura'];
+    let filtro = 'Todo';
+    const pintar = () => {
+      lista.innerHTML = '';
+      const vis = todas.filter(b => filtro === 'Todo' ? !(EDS[0] && b.edicion === EDS[0]) : categoria(b) === filtro);
+      vis.forEach((b, i) => lista.append(i === 0 && !b.edicion && filtro !== 'Noticias' ? entradaDestacada(b) : entradaMini(b)));
+      if (!vis.length) lista.innerHTML = '<p class="vacio">Pronto habrá notas aquí.</p>';
+      $('#filtros-blog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === filtro));
+    };
+    cats.forEach(c => { const b = el('button', { type: 'button', 'data-c': c }, c); b.addEventListener('click', () => { filtro = c; pintar(); }); $('#filtros-blog').append(b); });
+    const e = EDS[0];
+    if (e) $('#semana-blog').innerHTML = `<a class="edicion-destacada" href="#blog/semana-${e.numero}"><div class="cabecera"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2></div><b>${esc(e.titulo)}</b><ul>${e.enBreve.map(t => `<li>${esc(t)}</li>`).join('')}</ul><span class="boton principal peque">Leer la edición</span></a>`;
+    pintar();
+    $('#suscribir-blog').href = suscribirUrl();
+    // Inicio: lo más reciente que no sea el periódico
+    BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 2).forEach((b, i) => $('#inicio-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)));
+    periodicoInicio();
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('.escuchar'); if (b) { ev.preventDefault(); escuchar(+b.dataset.ed, b); }
+      const c = ev.target.closest('.abrir-calc'); if (c) { elegirMetodo(c.dataset.metodo); }
+    });
+    // Barra de lectura
+    window.addEventListener('scroll', () => { const v = $('#entrada'); if (!v || v.hidden) return; const t = document.documentElement; const p = t.scrollTop / Math.max(1, t.scrollHeight - t.clientHeight); $('#progreso i').style.width = (p * 100).toFixed(1) + '%'; }, { passive: true });
   }
 
   /* ---------- Hoja del pedido ---------- */
@@ -305,8 +426,13 @@
   function ir() {
     const h = (location.hash || '#inicio').slice(1);
     const [vista, sub] = h.split('/');
-    if (vista === 'blog' && !sub) { location.replace('#recetas'); return; }
-    const destino = vista === 'blog' && sub ? 'entrada' : (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista') ? vista : 'inicio');
+    const destino = vista === 'blog' ? (sub ? 'entrada' : 'recetas') : (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista') ? vista : 'inicio');
+    if (destino === 'recetas') {
+      const parte = vista === 'blog' ? 'leer' : 'calc';
+      $('#parte-leer').hidden = parte !== 'leer'; $('#parte-calc').hidden = parte !== 'calc';
+      document.querySelectorAll('.partes a').forEach(a => a.setAttribute('aria-selected', a.dataset.parte === parte));
+    }
+    if (destino !== 'entrada' && window.speechSynthesis && hablando) { speechSynthesis.cancel(); hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); }
     document.querySelectorAll('.vista').forEach(v => (v.hidden = v.id !== destino));
     const tab = destino === 'entrada' ? 'recetas' : destino;
     document.querySelectorAll('.pestanas [data-tab]').forEach(a => { a.classList.toggle('activa', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -693,7 +819,7 @@
       $('#lista-cafes').append(tarjetaCafe(c));
     });
     ACCESORIOS.forEach(a => $('#lista-accesorios').append(tarjetaAccesorio(a)));
-    BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((b, i) => { $('#lista-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); if (i < 2) $('#inicio-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)); });
+    armarBlog();
     const ban = $('#banner-animal'); ban.style.position = 'relative';
     vistaPrenda(ban, Object.assign({ id: 'banp' }, vistaDe({ corte: 'hombre', color: 'camel', animal: 'tigrillo' })));
     $('#pie-instagram').href = 'https://instagram.com/' + TIENDA.instagram;
