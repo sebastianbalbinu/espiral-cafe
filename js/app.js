@@ -523,7 +523,7 @@
     if (destino === 'entrada') mostrarEntrada(sub, base); else document.title = 'Espiral Café';
     cerrarHoja();
     window.scrollTo(0, 0);
-    requestAnimationFrame(() => window.scrollTo(0, 0));
+    requestAnimationFrame(() => { if (vista === 'personaliza') { const t = $('.titulo-tienda'); if (t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - 70); } else window.scrollTo(0, 0); });
     revelar();
   }
 

@@ -939,3 +939,7 @@ article .fuentes { font-family: inherit !important; font-size: 14px !important; 
 .rv-pasar b { font-family: "Playfair", Georgia, serif; font-size: 15px; line-height: 1.2; }
 .partes-tienda { top: 70px; background: var(--moca-suave); box-shadow: 0 4px 14px rgba(59,38,28,.08); }
 .banner-sorbos .banner-receta-icono img { width: 70%; height: auto; }
+.portada-sorbos .logo-sorbos-img { height: auto; width: 100%; max-width: 330px; margin: 12px 0 2px; }
+.sorbos-cabeza .logo-sorbos-img { height: auto; width: 88%; max-width: 360px; }
+.rv-pie .logo-sorbos-img.mini { height: 16px; }
+.partes-tienda { position: static; box-shadow: none; }

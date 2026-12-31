@@ -188,4 +188,4 @@ const REVISTA_NUMEROS = [
 ];
 
 /* Logo de Sorbos (el mismo de la revista). claro = para fondos oscuros, oscuro = para fondos claros. */
-const SORBOS_LOGO = { claro: null, oscuro: null };
+const SORBOS_LOGO = { claro: 'img/sorbos/logo-claro.png', oscuro: 'img/sorbos/logo-oscuro.png' };

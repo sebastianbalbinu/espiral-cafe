@@ -4,7 +4,7 @@ const BASICO = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilos.css', 'js/datos.js', 'js/semanal.js', 'js/revista.js', 'js/app.js',
   'fonts/anton-latin-400-normal.woff2', 'fonts/playfair-display-latin-400-italic.woff2', 'fonts/playfair-display-latin-700-normal.woff2',
   'img/logo/espiral-cafe.png', 'img/logo/texto-cafe.png', 'img/logo/icono.png', 'img/topo.svg',
-  'img/app/icono-192.png', 'img/app/icono-512.png',
+  'img/app/icono-192.png', 'img/app/icono-512.png', 'img/sorbos/logo-claro.png', 'img/sorbos/logo-oscuro.png',
   'img/ilustraciones/goteo.svg', 'img/ilustraciones/prensa.svg', 'img/ilustraciones/v60.svg', 'img/ilustraciones/chemex.svg',
   'img/ilustraciones/greca.svg', 'img/ilustraciones/aeropress.svg', 'img/ilustraciones/frio.svg', 'img/ilustraciones/espresso.svg'
 ];
