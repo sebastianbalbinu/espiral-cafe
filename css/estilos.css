@@ -831,3 +831,111 @@ article .fuentes { font-family: inherit !important; font-size: 14px !important; 
 .precio-semana span { display: block; line-height: 1.3; }
 .periodico .acciones .boton { white-space: nowrap; padding: 0 14px; }
 #articulo .meta { font-family: inherit; }
+
+/* ===== Sorbos: revista cafetera semanal ===== */
+:root { --s-crema: #ECDDC0; --s-cafe: #5D381E; --s-oscuro: #412714; --s-naranja: #FF751F; --s-vino: #5A0B0A; }
+.logo-sorbos { display: inline-flex; align-items: center; font-family: "Playfair", Georgia, serif; font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: .02em; color: var(--s-crema); }
+.logo-sorbos i { display: inline-block; width: .78em; height: .78em; margin: 0 .02em; background: var(--s-naranja); -webkit-mask: url("../img/logo/espiral-cafe.png") center / contain no-repeat; mask: url("../img/logo/espiral-cafe.png") center / contain no-repeat; }
+.logo-sorbos.mini { font-size: 18px; color: inherit; }
+.logo-sorbos.mini i { background: currentColor; }
+.ps-sobre { margin: 26px 4px 8px; }
+.portada-sorbos { position: relative; overflow: hidden; background: var(--s-cafe); color: var(--s-crema); border-radius: 26px; padding: 16px 18px 18px; box-shadow: 0 14px 34px rgba(65,39,20,.28); }
+.portada-sorbos::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 55%, var(--s-oscuro) 55%); pointer-events: none; }
+.portada-sorbos > * { position: relative; }
+.ps-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .85; border-bottom: 1px solid rgba(236,221,192,.35); padding-bottom: 8px; }
+.portada-sorbos .logo-sorbos { font-size: 70px; margin: 10px 0 0; }
+.ps-bajada { margin: 4px 0 14px; font-family: "Playfair", Georgia, serif; font-style: italic; font-weight: 400; font-size: 17px; color: var(--s-naranja); }
+.ps-cuerpo { display: grid; grid-template-columns: 1fr 108px; gap: 10px; align-items: end; }
+.ps-lineas { list-style: none; margin: 0; padding: 0; }
+.ps-lineas li { padding: 8px 0; border-top: 1px solid rgba(236,221,192,.22); }
+.ps-lineas small { display: block; color: var(--s-naranja); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.ps-lineas b { display: block; font-family: "Playfair", Georgia, serif; font-size: 18px; line-height: 1.18; margin-top: 2px; }
+.ps-ilus { width: 108px; height: auto; filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+.ps-precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 12px; padding: 10px 14px; background: var(--s-crema); color: var(--s-vino); border-radius: 14px; }
+.ps-precio span { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ps-precio b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 26px; letter-spacing: .01em; }
+.ps-precio span:last-child { flex-basis: 100%; text-transform: none; letter-spacing: 0; font-weight: 600; opacity: .8; }
+.portada-sorbos .acciones { display: flex; gap: 10px; margin-top: 14px; }
+.portada-sorbos .acciones .boton { flex: 1; white-space: nowrap; padding: 0 12px; }
+.boton.crema { background: var(--s-naranja); color: #2b1407; }
+.boton.contorno { background: transparent; color: var(--s-crema); border: 1.5px solid rgba(236,221,192,.6); }
+.portada-enlace { display: block; text-decoration: none; margin-bottom: 14px; position: relative; }
+.ps-leer { position: absolute; right: 18px; bottom: 16px; color: var(--s-crema); font-weight: 700; font-size: 15px; }
+.portada-enlace .ps-precio { margin-bottom: 26px; }
+#semana-inicio .cuenta { margin-top: 12px; }
+
+/* La revista por dentro */
+.revista .portada-sorbos { margin: 6px 0 18px; }
+.rv-kicker { margin: 0 0 4px; font-family: "Playfair", Georgia, serif; font-style: italic; font-weight: 400; color: var(--s-naranja) !important; font-size: 17px !important; }
+.rv-editorial h1 { font-size: 30px; line-height: 1.12; margin: 4px 0 8px; color: var(--s-vino); }
+.rv-editorial .meta { font-family: inherit !important; }
+.rv-indice { display: grid; grid-template-columns: 92px 1fr; background: var(--s-crema); border-radius: 22px; overflow: hidden; margin: 10px 0 18px; }
+.rv-indice-titulo { background: var(--s-cafe); color: var(--s-naranja); font-family: "Playfair", Georgia, serif; font-weight: 700; font-size: 34px; line-height: 1.05; display: grid; place-items: center; text-align: center; padding: 14px 0; }
+.rv-indice ol { list-style: none; margin: 0; padding: 8px 14px; }
+.rv-indice li + li { border-top: 1px solid rgba(90,11,10,.12); }
+.rv-indice a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; text-decoration: none; color: var(--s-vino); }
+.rv-indice b { display: block; font-family: "Playfair", Georgia, serif; font-size: 16px; line-height: 1.2; }
+.rv-indice i { font-size: 12px; opacity: .75; }
+.rv-indice em { font-style: normal; font-family: "Playfair", Georgia, serif; font-weight: 700; color: var(--s-naranja); }
+.rv-cifras { margin-bottom: 6px; }
+.rv-pagina { background: #FBF4E6; border-radius: 22px; padding: 16px 18px 12px; margin: 14px 0; box-shadow: var(--sombra); scroll-margin-top: 60px; color: #2b1a10; }
+.rv-pagina.oscura { background: var(--s-cafe); color: var(--s-crema); }
+.rv-cabeza { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--s-naranja); border-bottom: 1px solid currentColor; padding-bottom: 6px; margin-bottom: 10px; }
+.rv-pagina h2 { font-size: 26px; line-height: 1.12; margin: 0 0 10px; color: var(--s-vino); }
+.rv-pagina.oscura h2 { color: var(--s-crema); }
+.rv-pagina p { font-size: 18px !important; line-height: 1.58 !important; }
+.rv-pagina .capitular::first-letter { float: left; font-family: "Playfair", Georgia, serif; font-weight: 700; font-size: 3.4em; line-height: .82; margin: 6px 8px 0 0; color: var(--s-naranja); }
+.rv-pagina blockquote { margin: 6px 0 16px; padding: 4px 0 4px 14px; border-left: 4px solid var(--s-naranja); font-family: "Playfair", Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.3; color: var(--s-vino); }
+.rv-pagina.oscura blockquote { color: var(--s-naranja); }
+.rv-pagina.oscura .fuentes, .rv-pagina.oscura .fuentes a { color: var(--s-crema); }
+.rv-pie { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(90,11,10,.15); padding-top: 8px; margin-top: 4px; font-family: "Playfair", Georgia, serif; font-weight: 700; color: var(--s-vino); }
+.rv-pagina.oscura .rv-pie { color: var(--s-crema); border-color: rgba(236,221,192,.25); }
+.revista .quiz { background: var(--s-oscuro); }
+.revista .quiz .sobre { color: var(--s-naranja); opacity: 1; }
+.revista .en-breve { background: var(--s-crema); }
+.revista .en-breve small, .revista .en-breve ul { color: var(--s-vino); }
+
+/* Logo de Sorbos: tonos e imagen */
+.logo-sorbos.oscuro { color: var(--s-vino); }
+.logo-sorbos-img { display: block; height: 64px; width: auto; }
+.logo-sorbos-img.mini { height: 18px; }
+.logo-sorbos-img.grande { height: 84px; }
+.logo-sorbos.grande { font-size: 84px; }
+/* Pestaña Sorbos */
+.sorbos-cabeza { text-align: center; padding: 22px 6px 4px; }
+.sorbos-cabeza .logo-sorbos, .sorbos-cabeza .logo-sorbos-img { margin: 0 auto; }
+.sorbos-cabeza p { color: var(--texto-2); font-size: 16px; margin: 10px 4px 0; }
+.rv-numero { margin-top: 28px; }
+.rv-numero-cabeza { display: flex; gap: 12px; align-items: flex-end; background: var(--s-cafe); color: var(--s-crema); border-radius: 22px 22px 0 0; padding: 16px 18px; }
+.rv-numero-cabeza h2 { margin: 0; font-size: 30px; color: var(--s-crema); }
+.rv-numero-cabeza .sobre { color: var(--s-naranja); margin: 0; }
+.rv-numero-cabeza p:last-child { margin: 4px 0 0; font-size: 14px; opacity: .85; }
+.rv-numero-cabeza img { width: 76px; flex: none; filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); }
+.rv-indice-numero { border-radius: 0 0 22px 22px; margin-top: 0; }
+#sorbos .suscribir { margin-top: 22px; }
+.banner-sorbos { background: var(--s-cafe) !important; color: var(--s-crema); margin-bottom: 14px; }
+.banner-sorbos .banner-receta-icono { background: var(--s-oscuro) !important; display: grid; place-items: center; }
+.banner-sorbos span { color: var(--s-crema) !important; opacity: .85; }
+.partes-tienda { position: sticky; top: 64px; z-index: 6; }
+.titulo-tienda { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--linea); scroll-margin-top: 120px; }
+#personaliza { scroll-margin-top: 110px; }
+/* Artículo de la revista */
+.rv-articulo { padding-top: 18px; }
+.rv-articulo h1 { font-size: 31px; line-height: 1.1; margin: 6px 0 6px; color: var(--s-vino); }
+.rv-bajada { font-family: "Playfair", Georgia, serif !important; font-style: italic; color: var(--s-naranja) !important; font-size: 19px !important; line-height: 1.35 !important; margin: 0 0 6px !important; }
+.rv-articulo .meta { font-family: inherit !important; font-size: 14px !important; color: var(--texto-2); }
+.rv-articulo h3 { font-size: 21px; color: var(--s-vino); margin: 22px 0 8px; }
+.rv-articulo blockquote cite { display: block; font-style: normal; font-family: inherit; font-size: 13px; margin-top: 6px; color: var(--texto-2); }
+.verso { font-family: "Playfair", Georgia, serif; font-style: italic; font-size: 19px; line-height: 1.55; color: #3a2416; padding: 8px 0 14px; }
+.verso span { display: block; }
+.rv-en-cifras { background: var(--s-cafe); color: var(--s-crema); border-radius: 18px; padding: 14px 16px; margin: 8px 0 18px; display: grid; gap: 10px; }
+.rv-en-cifras div { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.rv-en-cifras b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 26px; color: var(--s-naranja); }
+.rv-en-cifras span { font-size: 14px; line-height: 1.3; }
+.rv-pasar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+.rv-pasar a { background: var(--papel); border-radius: 16px; padding: 12px 14px; text-decoration: none; box-shadow: var(--sombra); }
+.rv-pasar a.sig { text-align: right; grid-column: 2; }
+.rv-pasar small { display: block; color: var(--s-naranja); font-weight: 700; font-size: 12px; }
+.rv-pasar b { font-family: "Playfair", Georgia, serif; font-size: 15px; line-height: 1.2; }
+.partes-tienda { top: 70px; background: var(--moca-suave); box-shadow: 0 4px 14px rgba(59,38,28,.08); }
+.banner-sorbos .banner-receta-icono img { width: 70%; height: auto; }

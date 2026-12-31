@@ -113,7 +113,7 @@
     </a>
     <div class="lugar-instalar"></div>
 
-    <h2 class="titulo-seccion revela">Del blog <a href="#blog" class="ver-todo">Ver todo</a></h2>
+    <h2 class="titulo-seccion revela">Recetas y consejos <a href="#blog" class="ver-todo">Ver todo</a></h2>
     <div id="inicio-blog" class="lista revela"></div>
 
     <footer class="pie">
@@ -127,7 +127,12 @@
 
   <!-- CAFÉ -->
   <section id="cafe" class="vista" aria-label="Café" hidden>
-    <h1 class="titulo-grande">Café</h1>
+    <h1 class="titulo-grande">Tienda</h1>
+    <div class="partes partes-tienda" aria-label="Secciones de la tienda">
+      <a href="#cafe" data-parte="cafe">Café</a>
+      <a href="#personaliza" data-parte="personaliza">Camisetas</a>
+    </div>
+    <h2 class="titulo-seccion">Café</h2>
     <p class="intro">Elige la presentación y cómo lo quieres molido.</p>
     <div id="lista-cafes" class="lista"></div>
     <h2 class="titulo-seccion">Para prepararlo</h2>
@@ -136,7 +141,7 @@
 
   <!-- PERSONALIZA -->
   <section id="personaliza" class="vista" aria-label="Personaliza" hidden>
-    <h1 class="titulo-grande">Personaliza</h1>
+    <h2 class="titulo-seccion titulo-tienda">Camisetas Espiranimales</h2>
     <p class="intro">Colección 01 · Espiranimales. Cuatro animales de nuestros bosques, dibujados para Espiral.</p>
     <div class="coleccion" id="coleccion"></div>
     <h2 class="titulo-seccion" id="arma-la-tuya">Arma la tuya</h2>
@@ -179,10 +184,10 @@
 
   <!-- RECETAS Y BLOG -->
   <section id="recetas" class="vista" aria-label="Recetas" hidden>
-    <h1 class="titulo-grande" id="titulo-blog">Blog</h1>
-    <p class="intro">Noticias del café cada semana, recetas y consejos. Y una calculadora para tu taza.</p>
+    <h1 class="titulo-grande" id="titulo-blog">Recetas</h1>
+    <p class="intro">Recetas, consejos y una calculadora para tu taza.</p>
     <div class="partes" role="tablist" aria-label="Blog o calculadora">
-      <a href="#blog" data-parte="leer" role="tab">Leer</a>
+      <a href="#blog" data-parte="leer" role="tab">Recetas y consejos</a>
       <a href="#recetas" data-parte="calc" role="tab">Calculadora</a>
     </div>
 
@@ -190,7 +195,6 @@
       <div id="semana-blog"></div>
       <div class="filtros" id="filtros-blog" role="radiogroup" aria-label="Temas"></div>
       <div id="lista-blog" class="lista"></div>
-      <a class="suscribir" id="suscribir-blog" target="_blank" rel="noopener"><b>Recíbelo cada semana</b><span>Te mandamos La Semana Cafetera por WhatsApp</span></a>
     </div>
 
     <div id="parte-calc">
@@ -286,10 +290,23 @@
     </div>
   </section>
 
+  <!-- SORBOS: la revista -->
+  <section id="sorbos" class="vista" aria-label="Sorbos" hidden>
+    <div class="sorbos-cabeza">
+      <div id="sorbos-logo"></div>
+      <p>La revista cafetera de Espiral Café. Cada semana, las noticias del café; y los artículos de la revista impresa, para leer aquí.</p>
+    </div>
+    <p class="sobre ps-sobre">Esta semana</p>
+    <div id="sorbos-semana"></div>
+    <div id="sorbos-anteriores"></div>
+    <div id="sorbos-revista"></div>
+    <a class="suscribir" id="suscribir-sorbos" target="_blank" rel="noopener"><b>Recibe Sorbos cada semana</b><span>Te lo mandamos por WhatsApp</span></a>
+  </section>
+
   <!-- ENTRADA DEL BLOG -->
   <section id="entrada" class="vista" aria-label="Entrada del blog" hidden>
     <div class="progreso" id="progreso"><i></i></div>
-    <a href="#blog" class="volver">‹ Blog</a>
+    <a href="#blog" class="volver" id="volver">‹ Recetas</a>
     <article id="articulo"></article>
   </section>
 
@@ -298,9 +315,9 @@
 <!-- Barra de pestañas -->
 <nav class="pestanas" aria-label="Menú">
   <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
-  <a href="#cafe" data-tab="cafe"><svg viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg><span>Café</span></a>
-  <a href="#personaliza" data-tab="personaliza"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-2 3-4 3S8 5 8 3z"/></svg><span>Personaliza</span></a>
-  <a href="#blog" data-tab="recetas"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg><span>Blog</span></a>
+  <a href="#cafe" data-tab="tienda"><svg viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg><span>Tienda</span></a>
+  <a href="#sorbos" data-tab="sorbos"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg><span>Sorbos</span></a>
+  <a href="#blog" data-tab="recetas"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4v1H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2V7a4 4 0 0 0-4-4zM9 13h6M9 17h4"/></svg><span>Recetas</span></a>
   <button id="abrir-carrito" class="tab-carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pedido</span><b id="contador" hidden>0</b></button>
 </nav>
 
@@ -350,6 +367,7 @@
 </template>
 <script src="js/datos.js"></script>
 <script src="js/semanal.js"></script>
+<script src="js/revista.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

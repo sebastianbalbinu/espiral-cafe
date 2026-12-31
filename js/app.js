@@ -205,13 +205,15 @@
   /* ---------- Blog ---------- */
   const fechaBonita = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
   const minutos = b => Math.max(1, Math.round(b.texto.join(' ').split(/\s+/).length / 200));
-  const entradaDestacada = b => el('a', { class: 'entrada-destacada', href: '#blog/' + b.id },
+  const entradaDestacada = b => el('a', { class: 'entrada-destacada', href: b.href || '#blog/' + b.id },
     `<div class="portada-nota">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : '<img src="img/logo/espiral-cafe.png" alt="" class="nota-espiral">'}<span class="chip">Lo más reciente</span></div><div class="cuerpo"><small>${esc(b.tema)} · ${minutos(b)} min de lectura</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
-  const entradaMini = b => el('a', { class: 'entrada-mini', href: '#blog/' + b.id },
+  const entradaMini = b => el('a', { class: 'entrada-mini', href: b.href || '#blog/' + b.id },
     `<div class="icono"><img src="img/logo/espiral-cafe.png" alt=""></div><div><small>${esc(b.tema)} · ${minutos(b)} min</small><b>${esc(b.titulo)}</b><span>${esc(b.resumen)}</span></div>`);
 
-  function mostrarEntrada(id) {
-    if (/^semana-\d+$/.test(id)) return mostrarEdicion(+id.split('-')[1]);
+  function mostrarEntrada(id, base) {
+    const v = $('#volver');
+    if (base === 'sorbos') { v.href = '#sorbos'; v.textContent = '‹ Sorbos'; if (/^semana-\d+$/.test(id)) return mostrarEdicion(+id.split('-')[1]); return mostrarArticulo(id); }
+    v.href = '#blog'; v.textContent = '‹ Recetas';
     const b = BLOG.find(x => x.id === id);
     if (!b) { location.hash = '#blog'; return; }
     const cafe = CAFES[0];
@@ -227,14 +229,18 @@
   }
 
 
-  /* ---------- La Semana Cafetera ---------- */
+  /* ---------- Sorbos: revista cafetera semanal ---------- */
   const EDS = (typeof EDICIONES !== 'undefined' ? EDICIONES : []).slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
   const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '');
   const faltan = f => Math.max(0, Math.ceil((new Date(f + 'T00:00:00') - new Date()) / 864e5));
   const categoria = b => b.edicion ? 'Noticias' : ({ 'Receta': 'Recetas', 'Preparación': 'Recetas', 'Consejos': 'Consejos', 'Cultura del café': 'Cultura' }[b.tema] || 'Cultura');
-  const comoEntrada = e => ({ id: 'semana-' + e.numero, edicion: e, titulo: e.titulo, fecha: e.fecha, tema: 'La Semana Cafetera · Nº ' + e.numero, resumen: e.resumen, texto: e.secciones.flatMap(x => x.texto) });
-  const suscribirUrl = () => 'https://wa.me/' + TIENDA.whatsapp + '?text=' + encodeURIComponent('Hola, quiero recibir La Semana Cafetera de Espiral Café por WhatsApp.');
-  const SIMBOLO = { 'Precio': '◷', 'Colombia': '✺', 'Productores': '✿', 'Mundo': '◍', 'Competencias': '★', 'Para tu taza': '☕' };
+  const comoEntrada = e => ({ id: 'semana-' + e.numero, href: '#sorbos/semana-' + e.numero, edicion: e, titulo: e.titulo, fecha: e.fecha, tema: 'Sorbos · Nº ' + e.numero, resumen: e.resumen, texto: e.secciones.flatMap(x => x.texto) });
+  const suscribirUrl = () => 'https://wa.me/' + TIENDA.whatsapp + '?text=' + encodeURIComponent('Hola, quiero recibir Sorbos, la revista cafetera de Espiral Café, cada semana por WhatsApp.');
+  const dos = n => String(n).padStart(2, '0');
+  // Logo de Sorbos: letras con dos espirales en las O
+  const logoSorbos = (cls = '', tono = 'claro') => (typeof SORBOS_LOGO !== 'undefined' && SORBOS_LOGO[tono])
+    ? `<img class="logo-sorbos-img ${cls}" src="${esc(SORBOS_LOGO[tono])}" alt="Sorbos">`
+    : `<span class="logo-sorbos ${cls} ${tono}" role="img" aria-label="Sorbos">S<i></i>RB<i></i>S</span>`;
 
   function cajaPrecio(e, grande) {
     const pr = e.precio; if (!pr) return '';
@@ -255,54 +261,76 @@
       <p class="precio-fuente">Precio de referencia de la Federación, ${fechaCorta(pr.fecha)}.</p></div>`;
   }
 
-  function periodicoInicio() {
+  // Portada de la revista (Inicio y Blog)
+  function portadaSorbos(e, conAcciones) {
+    const titulares = e.secciones.filter(x => x.fuentes && x.fuentes.length).slice(1, 4);
+    return `<div class="portada-sorbos">
+      <div class="ps-top"><span>Revista cafetera</span><span>Nº ${e.numero} · ${fechaCorta(e.fecha)} ${e.fecha.slice(0, 4)}</span></div>
+      ${logoSorbos()}
+      <p class="ps-bajada">La semana del café, contada en sorbos</p>
+      <div class="ps-cuerpo">
+        <ul class="ps-lineas">${titulares.map((x, i) => `<li><small>${esc(x.tema)}</small><b>${esc(x.titulo)}</b></li>`).join('')}</ul>
+        ${e.portada ? `<img class="ps-ilus" src="${esc(e.portada)}" alt="">` : ''}
+      </div>
+      ${e.precio ? `<div class="ps-precio"><span>Carga hoy</span><b>${pesos(e.precio.carga)}</b><span>Nueva York ${e.precio.ny.toLocaleString('es-CO', { minimumFractionDigits: 2 })} ¢/lb</span></div>` : ''}
+      ${conAcciones ? `<div class="acciones"><a class="boton crema" href="#sorbos/semana-${e.numero}">Leer la revista</a><button type="button" class="boton contorno escuchar" data-ed="${e.numero}">▶ Escuchar</button></div>` : ''}
+    </div>`;
+  }
+
+  function sorbosInicio() {
     const caja = $('#semana-inicio'); const e = EDS[0]; if (!caja || !e) return;
     const cuenta = typeof CUENTA_REGRESIVA !== 'undefined' && faltan(CUENTA_REGRESIVA.fecha) > 0
       ? `<div class="cuenta"><b>${faltan(CUENTA_REGRESIVA.fecha)}</b><span>días para el ${esc(CUENTA_REGRESIVA.nombre)}</span></div>` : '';
-    caja.innerHTML = `<div class="periodico">
-      <div class="cabecera"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2><span>Noticias del café · Espiral Café</span></div>
-      ${cajaPrecio(e, false)}
-      <ol class="titulares">${e.secciones.filter(x => x.fuentes && x.fuentes.length).slice(1, 4).map(x => `<li><a href="#blog/semana-${e.numero}" data-seccion="${esc(x.titulo)}"><small>${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</small><b>${esc(x.titulo)}</b></a></li>`).join('')}</ol>
-      ${cuenta}
-      <div class="acciones"><a class="boton principal" href="#blog/semana-${e.numero}">Leer la edición</a><button type="button" class="boton claro escuchar" data-ed="${e.numero}">▶ Escuchar</button></div>
-    </div>`;
+    caja.innerHTML = `<p class="sobre ps-sobre">Nueva cada semana</p>${portadaSorbos(e, true)}${cuenta}`;
   }
 
   /* Leer en voz alta con la voz del celular (gratis, sin internet) */
   let hablando = null;
-  function escuchar(num, boton) {
+  const textoEscuchar = () => document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar');
+  function escuchar(num) {
     const s = window.speechSynthesis; if (!s) { aviso('Tu celular no puede leer en voz alta'); return; }
-    if (hablando === num) { s.cancel(); hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); return; }
+    if (hablando === num) { s.cancel(); hablando = null; textoEscuchar(); return; }
     const e = EDS.find(x => x.numero === num); if (!e) return;
     s.cancel();
-    const partes = ['La Semana Cafetera, número ' + e.numero + '.', e.titulo + '.', ...e.secciones.flatMap(x => [x.titulo + '.', ...x.texto])];
+    const partes = ['Sorbos, revista cafetera, número ' + e.numero + '.', e.titulo + '.', ...e.secciones.flatMap(x => [x.titulo + '.', ...x.texto])];
     const voces = s.getVoices(); const voz = voces.find(v => /es-CO/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang));
-    partes.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-CO'; if (voz) u.voice = voz; u.rate = 1; if (i === partes.length - 1) u.onend = () => { hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); }; s.speak(u); });
+    partes.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-CO'; if (voz) u.voice = voz; if (i === partes.length - 1) u.onend = () => { hablando = null; textoEscuchar(); }; s.speak(u); });
     hablando = num; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '❚❚ Pausar');
   }
 
   function mostrarEdicion(num) {
     const e = EDS.find(x => x.numero === num);
     if (!e) { location.hash = '#blog'; return; }
-    const url = location.href.split('#')[0] + '#blog/semana-' + e.numero;
-    const compartir = 'https://wa.me/?text=' + encodeURIComponent('La Semana Cafetera Nº ' + e.numero + ': ' + e.titulo + ' ' + url);
+    const url = location.href.split('#')[0] + '#sorbos/semana-' + e.numero;
+    const compartir = 'https://wa.me/?text=' + encodeURIComponent('Sorbos Nº ' + e.numero + ': ' + e.titulo + ' ' + url);
     const otras = EDS.filter(x => x !== e).slice(0, 4);
-    $('#articulo').innerHTML = `<div class="cabecera grande"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2><span>Noticias del café, cada semana · Espiral Café</span></div>
-      <h1 class="titulo-edicion">${esc(e.titulo)}</h1>
-      <p class="meta">${minutos({ texto: e.secciones.flatMap(x => x.texto) })} min de lectura · <button type="button" class="enlace escuchar" data-ed="${e.numero}">▶ Escuchar</button></p>
-      <div class="en-breve"><small>En 30 segundos</small><ul>${e.enBreve.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
-      ${cajaPrecio(e, true)}
-      <nav class="indice">${e.secciones.map((x, i) => `<a href="#" data-ir="sec-${i}">${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</a>`).join('')}</nav>
-      ${e.secciones.map((x, i) => `<section class="seccion-ed" id="sec-${i}"><p class="sobre">${SIMBOLO[x.tema] || '•'} ${esc(x.tema)}</p><h2>${esc(x.titulo)}</h2>${x.texto.map(p => `<p>${esc(p)}</p>`).join('')}${x.fuentes && x.fuentes.length ? `<p class="fuentes">Fuente: ${x.fuentes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nombre)} ↗</a>`).join(' · ')}</p>` : ''}</section>`).join('')}
-      ${e.preguntas && e.preguntas.length ? `<div class="quiz" id="quiz"><p class="sobre">Juega</p><h2>¿Cuánto te quedó?</h2>${e.preguntas.map((q, i) => `<div class="pregunta" data-i="${i}"><b>${i + 1}. ${esc(q.p)}</b><div class="resp">${q.opciones.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="dato" hidden></p></div>`).join('')}<p class="puntaje" id="puntaje" hidden></p></div>` : ''}
-      <a class="suscribir" href="${suscribirUrl()}" target="_blank" rel="noopener"><b>Recíbelo cada semana</b><span>Te mandamos La Semana Cafetera por WhatsApp</span></a>
+    const pagina = i => dos(i + 3);
+    $('#articulo').innerHTML = `<div class="revista">
+      ${portadaSorbos(e, false)}
+      <div class="rv-editorial">
+        <p class="rv-kicker">Editorial · Nº ${e.numero}</p>
+        <h1>${esc(e.titulo)}</h1>
+        <p class="meta">${fechaBonita(e.fecha)} · ${minutos({ texto: e.secciones.flatMap(x => x.texto) })} min · <button type="button" class="enlace escuchar" data-ed="${e.numero}">▶ Escuchar</button></p>
+        <div class="en-breve"><small>En 30 segundos</small><ul>${e.enBreve.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      </div>
+      <div class="rv-indice"><div class="rv-indice-titulo">ÍN<br>DI<br>CE</div><ol>${e.secciones.map((x, i) => `<li><a href="#" data-ir="sec-${i}"><span><b>${esc(x.titulo)}</b><i>${esc(x.tema)}</i></span><em>${pagina(i)}</em></a></li>`).join('')}</ol></div>
+      <div class="rv-cifras"><p class="rv-kicker">Las cifras de la semana</p>${cajaPrecio(e, true)}</div>
+      ${e.secciones.map((x, i) => `<section class="rv-pagina${i % 3 === 1 ? ' oscura' : ''}" id="sec-${i}">
+        <div class="rv-cabeza"><span>${esc(x.tema)}</span><span>${pagina(i)}</span></div>
+        <h2>${esc(x.titulo)}</h2>
+        ${x.texto.map((p, j) => `<p${j === 0 ? ' class="capitular"' : ''}>${esc(p)}</p>`).join('')}
+        ${x.destacado ? `<blockquote>${esc(x.destacado)}</blockquote>` : ''}
+        ${x.fuentes && x.fuentes.length ? `<p class="fuentes">Fuente: ${x.fuentes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nombre)} ↗</a>`).join(' · ')}</p>` : ''}
+        <div class="rv-pie">${logoSorbos('mini', i % 3 === 1 ? 'claro' : 'oscuro')}<span>${pagina(i)}</span></div>
+      </section>`).join('')}
+      ${e.preguntas && e.preguntas.length ? `<div class="quiz" id="quiz"><p class="sobre">Pasatiempo</p><h2>¿Cuánto te quedó?</h2>${e.preguntas.map((q, i) => `<div class="pregunta" data-i="${i}"><b>${i + 1}. ${esc(q.p)}</b><div class="resp">${q.opciones.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="dato" hidden></p></div>`).join('')}<p class="puntaje" id="puntaje" hidden></p></div>` : ''}
+      <a class="suscribir" href="${suscribirUrl()}" target="_blank" rel="noopener"><b>Recibe Sorbos cada semana</b><span>Te lo mandamos por WhatsApp</span></a>
       <a class="compartir" href="${compartir}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
       ${otras.length ? `<h2 class="titulo-seccion">Ediciones anteriores</h2><div class="lista">${otras.map(x => entradaMini(comoEntrada(x)).outerHTML).join('')}</div>` : ''}
-      <div class="cafe-historia"><img src="${esc(CAFES[0].foto)}" alt=""><div><small>Para leer con un café</small><b>${esc(CAFES[0].nombre)}</b><span>${esc(PERFIL.notas.join(' · '))}</span><a href="#cafe" class="boton principal peque">Pedirlo</a></div></div>`;
-    document.title = 'La Semana Cafetera Nº ' + e.numero + ' · Espiral Café';
-    // Índice: saltar a la sección
+      <div class="cafe-historia"><img src="${esc(CAFES[0].foto)}" alt=""><div><small>Para leer con un café</small><b>${esc(CAFES[0].nombre)}</b><span>${esc(PERFIL.notas.join(' · '))}</span><a href="#cafe" class="boton principal peque">Pedirlo</a></div></div>
+    </div>`;
+    document.title = 'Sorbos Nº ' + e.numero + ' · Espiral Café';
     $('#articulo').querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); document.getElementById(a.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-    // Quiz
     let buenas = 0, respondidas = 0;
     $('#articulo').querySelectorAll('.pregunta').forEach(div => {
       const q = e.preguntas[+div.dataset.i];
@@ -317,31 +345,83 @@
     });
   }
 
+  const NUMS = typeof REVISTA_NUMEROS !== 'undefined' ? REVISTA_NUMEROS : [];
+  const buscarArticulo = id => { for (const n of NUMS) { const a = n.articulos.find(x => x.id === id); if (a) return [n, a]; } return []; };
+  const minutosArt = a => Math.max(1, Math.round(a.bloques.map(b => b.p || (b.verso || []).join(' ') || '').join(' ').split(/\s+/).length / 200));
+
+  function armarSorbos() {
+    $('#sorbos-logo').innerHTML = logoSorbos('grande', 'oscuro');
+    const e = EDS[0];
+    if (e) $('#sorbos-semana').innerHTML = portadaSorbos(e, true);
+    const ant = EDS.slice(1);
+    if (ant.length) { $('#sorbos-anteriores').innerHTML = '<h2 class="titulo-seccion">Semanas anteriores</h2>'; const l = el('div', { class: 'lista' }); ant.forEach(x => l.append(entradaMini(comoEntrada(x)))); $('#sorbos-anteriores').append(l); }
+    NUMS.forEach(n => {
+      const bloque = el('div', { class: 'rv-numero' }, `<div class="rv-numero-cabeza"><div><p class="sobre">La revista</p><h2>Número ${esc(n.numero)}</h2><p>${esc(n.bajada)}</p></div>${n.portada ? `<img src="${esc(n.portada)}" alt="">` : ''}</div>`);
+      const ind = el('div', { class: 'rv-indice rv-indice-numero' }, `<div class="rv-indice-titulo">ÍN<br>DI<br>CE</div>`);
+      const ol = el('ol');
+      n.articulos.forEach(a => ol.append(el('li', {}, `<a href="#sorbos/${esc(a.id)}"><span><b>${esc(a.titulo)}</b><i>${esc(a.seccion)}${a.autor ? ' · ' + esc(a.autor) : ''}</i></span><em>${dos(a.pagina)}</em></a>`)));
+      ind.append(ol); bloque.append(ind);
+      $('#sorbos-revista').append(bloque);
+    });
+    $('#suscribir-sorbos').href = suscribirUrl();
+  }
+
+  function mostrarArticulo(id) {
+    const [n, a] = buscarArticulo(id);
+    if (!a) { location.hash = '#sorbos'; return; }
+    const i = n.articulos.indexOf(a), sig = n.articulos[i + 1], antA = n.articulos[i - 1];
+    const url = location.href.split('#')[0] + '#sorbos/' + a.id;
+    const compartir = 'https://wa.me/?text=' + encodeURIComponent(a.titulo + ' · Sorbos ' + url);
+    let primero = true;
+    const cuerpo = a.bloques.map(b => {
+      if (b.p) { const c = primero ? ' class="capitular"' : ''; primero = false; return `<p${c}>${esc(b.p)}</p>`; }
+      if (b.h) return `<h3>${esc(b.h)}</h3>`;
+      if (b.cita) return `<blockquote>${esc(b.cita)}${b.autor ? `<cite>${esc(b.autor)}</cite>` : ''}</blockquote>`;
+      if (b.verso) return `<div class="verso">${b.verso.map(l => l ? `<span>${esc(l)}</span>` : '<br>').join('')}</div>`;
+      if (b.cifras) return `<div class="rv-en-cifras"><p class="rv-kicker">En cifras</p>${b.cifras.map(([x, t]) => `<div><b>${esc(x)}</b><span>${esc(t)}</span></div>`).join('')}</div>`;
+      if (b.receta) return `<a class="boton claro abrir-calc" href="#recetas" data-metodo="${esc(b.receta)}">Abrir esta receta en la calculadora</a>`;
+      return '';
+    }).join('');
+    $('#articulo').innerHTML = `<div class="revista">
+      <section class="rv-pagina rv-articulo${a.bloques.some(b => b.verso) ? ' poema' : ''}">
+        <div class="rv-cabeza"><span>${esc(a.seccion)}</span><span>Sorbos Nº ${esc(n.numero)} · pág. ${dos(a.pagina)}</span></div>
+        <h1>${esc(a.titulo)}</h1>
+        ${a.bajada ? `<p class="rv-bajada">${esc(a.bajada)}</p>` : ''}
+        <p class="meta">${a.autor ? 'Por ' + esc(a.autor) + ' · ' : ''}${minutosArt(a)} min de lectura</p>
+        ${cuerpo}
+        ${a.fuentes ? `<p class="fuentes">${esc(a.fuentes)}</p>` : ''}
+        <div class="rv-pie">${logoSorbos('mini', 'oscuro')}<span>${dos(a.pagina)}</span></div>
+      </section>
+      <div class="rv-pasar">${antA ? `<a href="#sorbos/${esc(antA.id)}"><small>‹ Anterior</small><b>${esc(antA.titulo)}</b></a>` : '<span></span>'}${sig ? `<a href="#sorbos/${esc(sig.id)}" class="sig"><small>Siguiente ›</small><b>${esc(sig.titulo)}</b></a>` : ''}</div>
+      <a class="compartir" href="${compartir}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <a class="suscribir" href="${suscribirUrl()}" target="_blank" rel="noopener"><b>Recibe Sorbos cada semana</b><span>Te lo mandamos por WhatsApp</span></a>
+    </div>`;
+    document.title = a.titulo + ' · Sorbos';
+  }
+
   function armarBlog() {
-    const todas = EDS.map(comoEntrada).concat(BLOG).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const todas = BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
     const lista = $('#lista-blog'); lista.innerHTML = '';
-    const cats = ['Todo', 'Noticias', 'Recetas', 'Consejos', 'Cultura'];
+    const cats = ['Todo', 'Recetas', 'Consejos', 'Cultura'];
     let filtro = 'Todo';
     const pintar = () => {
       lista.innerHTML = '';
-      const vis = todas.filter(b => filtro === 'Todo' ? !(EDS[0] && b.edicion === EDS[0]) : categoria(b) === filtro);
-      vis.forEach((b, i) => lista.append(i === 0 && !b.edicion && filtro !== 'Noticias' ? entradaDestacada(b) : entradaMini(b)));
+      const vis = todas.filter(b => filtro === 'Todo' || categoria(b) === filtro);
+      vis.forEach((b, i) => lista.append(i === 0 ? entradaDestacada(b) : entradaMini(b)));
       if (!vis.length) lista.innerHTML = '<p class="vacio">Pronto habrá notas aquí.</p>';
       $('#filtros-blog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === filtro));
     };
     cats.forEach(c => { const b = el('button', { type: 'button', 'data-c': c }, c); b.addEventListener('click', () => { filtro = c; pintar(); }); $('#filtros-blog').append(b); });
     const e = EDS[0];
-    if (e) $('#semana-blog').innerHTML = `<a class="edicion-destacada" href="#blog/semana-${e.numero}"><div class="cabecera"><span>Nº ${e.numero} · ${fechaBonita(e.fecha)}</span><h2>La Semana Cafetera</h2></div><b>${esc(e.titulo)}</b><ul>${e.enBreve.map(t => `<li>${esc(t)}</li>`).join('')}</ul><span class="boton principal peque">Leer la edición</span></a>`;
+    if (e) $('#semana-blog').innerHTML = `<a class="banner-receta banner-sorbos" href="#sorbos"><div class="banner-receta-icono">${e.portada ? `<img src="${esc(e.portada)}" alt="">` : ''}</div><div><b>Lee Sorbos de esta semana</b><span>${esc(e.titulo)}</span></div><i aria-hidden="true">›</i></a>`;
     pintar();
-    $('#suscribir-blog').href = suscribirUrl();
-    // Inicio: lo más reciente que no sea el periódico
+    armarSorbos();
     BLOG.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 2).forEach((b, i) => $('#inicio-blog').append(i === 0 ? entradaDestacada(b) : entradaMini(b)));
-    periodicoInicio();
+    sorbosInicio();
     document.addEventListener('click', ev => {
-      const b = ev.target.closest('.escuchar'); if (b) { ev.preventDefault(); escuchar(+b.dataset.ed, b); }
+      const b = ev.target.closest('.escuchar'); if (b) { ev.preventDefault(); escuchar(+b.dataset.ed); }
       const c = ev.target.closest('.abrir-calc'); if (c) { elegirMetodo(c.dataset.metodo); }
     });
-    // Barra de lectura
     window.addEventListener('scroll', () => { const v = $('#entrada'); if (!v || v.hidden) return; const t = document.documentElement; const p = t.scrollTop / Math.max(1, t.scrollHeight - t.clientHeight); $('#progreso i').style.width = (p * 100).toFixed(1) + '%'; }, { passive: true });
   }
 
@@ -426,17 +506,21 @@
   function ir() {
     const h = (location.hash || '#inicio').slice(1);
     const [vista, sub] = h.split('/');
-    const destino = vista === 'blog' ? (sub ? 'entrada' : 'recetas') : (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista') ? vista : 'inicio');
+    let destino = 'inicio', tab = 'inicio', base = '';
+    if (vista === 'blog' || vista === 'recetas') { tab = 'recetas'; if (sub && vista === 'blog') { destino = 'entrada'; base = 'blog'; } else destino = 'recetas'; }
+    else if (vista === 'sorbos') { tab = 'sorbos'; if (sub) { destino = 'entrada'; base = 'sorbos'; } else destino = 'sorbos'; }
+    else if (vista === 'cafe' || vista === 'personaliza' || vista === 'tienda') { destino = 'tienda'; tab = 'tienda'; }
+    else if (document.getElementById(vista) && document.getElementById(vista).classList.contains('vista')) { destino = vista; tab = vista; }
     if (destino === 'recetas') {
       const parte = vista === 'blog' ? 'leer' : 'calc';
       $('#parte-leer').hidden = parte !== 'leer'; $('#parte-calc').hidden = parte !== 'calc';
-      document.querySelectorAll('.partes a').forEach(a => a.setAttribute('aria-selected', a.dataset.parte === parte));
+      document.querySelectorAll('#recetas .partes a').forEach(a => a.setAttribute('aria-selected', a.dataset.parte === parte));
     }
-    if (destino !== 'entrada' && window.speechSynthesis && hablando) { speechSynthesis.cancel(); hablando = null; document.querySelectorAll('.escuchar').forEach(b => b.textContent = '▶ Escuchar'); }
-    document.querySelectorAll('.vista').forEach(v => (v.hidden = v.id !== destino));
-    const tab = destino === 'entrada' ? 'recetas' : destino;
+    if (destino === 'tienda') document.querySelectorAll('.partes-tienda a').forEach(a => a.setAttribute('aria-selected', a.dataset.parte === (vista === 'personaliza' ? 'personaliza' : 'cafe')));
+    if (destino !== 'entrada' && window.speechSynthesis && hablando) { speechSynthesis.cancel(); hablando = null; textoEscuchar(); }
+    document.querySelectorAll('.vista').forEach(v => (v.hidden = !(v.id === destino || (destino === 'tienda' && (v.id === 'cafe' || v.id === 'personaliza')))));
     document.querySelectorAll('.pestanas [data-tab]').forEach(a => { a.classList.toggle('activa', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (destino === 'entrada') mostrarEntrada(sub); else document.title = 'Espiral Café';
+    if (destino === 'entrada') mostrarEntrada(sub, base); else document.title = 'Espiral Café';
     cerrarHoja();
     window.scrollTo(0, 0);
     requestAnimationFrame(() => window.scrollTo(0, 0));

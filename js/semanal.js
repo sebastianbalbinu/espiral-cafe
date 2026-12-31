@@ -1,12 +1,13 @@
 /* ============================================================
-   LA SEMANA CAFETERA · el periódico semanal de Espiral Café
+   SORBOS · la revista cafetera semanal de Espiral Café
    Cada semana se agrega una edición NUEVA AL PRINCIPIO de la lista.
    La primera de la lista es la que sale en el Inicio.
    Campos:
      numero, fecha (AAAA-MM-DD), titulo, resumen
+     portada: ilustración de la portada (img/ilustraciones/...)
      enBreve: 3 frases cortas (el "en 30 segundos")
      precio: { fecha, carga (pesos por carga de 125 kg), ny (centavos de dólar por libra), fuente }
-     secciones: [{ tema, titulo, texto: [párrafos], fuentes: [{ nombre, url }] }]
+     secciones: [{ tema, titulo, texto: [párrafos], destacado (frase grande, opcional), fuentes: [{ nombre, url }] }]
      preguntas: [{ p, opciones: [...], bien: índice de la correcta, dato }]
    ============================================================ */
 
@@ -18,6 +19,7 @@ const EDICIONES = [
     fecha: '2026-12-30',
     titulo: 'Menos café en Colombia, cosecha récord en el mundo y un mundial en Bogotá',
     resumen: 'El precio de la carga, la caída de la producción, la nueva variedad Fronterra y lo que viene en 2027.',
+    portada: 'img/ilustraciones/v60.svg',
     enBreve: [
       'La carga de café pergamino quedó en $2.190.000 el 30 de diciembre, según la Federación.',
       'Colombia produjo 13 % menos café en el último año, y Cenicafé lanzó Fronterra, una variedad para tierras más bajas.',
@@ -40,6 +42,7 @@ const EDICIONES = [
       {
         tema: 'Colombia',
         titulo: 'Hubo menos café, y llega una variedad nueva',
+        destacado: 'Fronterra: una variedad nueva para las fincas entre 800 y 1.200 metros.',
         texto: [
           'Entre diciembre de 2025 y noviembre de 2026 Colombia produjo 12,39 millones de sacos de 60 kilos, 13 % menos que el año anterior, según cifras de la Federación. Solo en noviembre la producción bajó 13 % y las exportaciones 12 %.',
           'En el Congreso Cafetero, que terminó el 4 de diciembre, Cenicafé presentó Fronterra: una variedad resistente pensada para zonas más bajas, entre 800 y 1.200 metros sobre el nivel del mar. El Gobierno anunció apoyo para renovar 80.000 hectáreas de cafetales.',
@@ -75,6 +78,7 @@ const EDICIONES = [
       {
         tema: 'Competencias',
         titulo: 'Un mundial de café en Bogotá',
+        destacado: 'Por primera vez, el World of Coffee llega a Suramérica.',
         texto: [
           'Del 30 de septiembre al 2 de octubre de 2027, Bogotá será sede del World of Coffee, la gran feria de la Specialty Coffee Association (SCA). Allí se jugarán el Mundial de Métodos de Filtrado (World Brewers Cup) y el Mundial de Catadores (Cup Tasters). Es la primera vez que este evento llega a Suramérica.',
           'El Campeonato Mundial de Barismo de 2027 será en Tokio, Japón, a finales de abril.'
